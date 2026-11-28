@@ -121,6 +121,9 @@ body:has(.overlay[style*="flex"]) #toast{top:auto;bottom:110px}
 details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 #mapTools{position:absolute;right:12px;bottom:28px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #mapTools button{background:var(--hud);backdrop-filter:blur(6px);font-size:13px;padding:7px 12px}
+#controls button.cico{width:40px;height:40px;padding:0!important;display:grid;place-items:center;border-radius:50%!important}#controls button.cico svg{display:block}
+.leaflet-control-attribution,.maplibregl-ctrl-attrib-inner{font-size:9px!important;line-height:1.3!important;opacity:.75}.maplibregl-ctrl-attrib.maplibregl-compact{min-height:18px}
+#profInfo{position:absolute;top:6px;left:10px;font-size:12px;color:var(--tx2);pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 20px)}#profInfo b{color:var(--tx);font-weight:600}
 #mapTools button.ico{width:38px;height:38px;padding:0!important;display:grid;place-items:center;border-radius:50%!important}#mapTools button.ico svg{display:block}#mapTools .t3d{font-size:13px;font-weight:600;letter-spacing:.02em}
 #mapTools button.ico.on{background:var(--sel)!important;color:var(--onsel)!important}
 #mapTools{align-items:flex-end}
@@ -160,6 +163,7 @@ details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 .upRow small{color:var(--tx2);font-size:12px}.upRow.now{outline:1px solid var(--acc)}.upRow.done{opacity:.55}.upRow b{font-weight:500}
 .hasUp #wbox .wsubInfo,.hasUp #wbox .wlast{display:none}
 .upHead{display:flex;align-items:center;gap:6px;margin-bottom:4px}.upHead h4{margin:0;flex:1}.upHead small{font-family:var(--numfont);font-size:12px;color:var(--tx2)}.upHead button{padding:0 8px!important;font-size:13px!important;line-height:20px;min-width:0}
+.woEndOpt{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.woEndOpt input{width:90px}.woEndOpt select{min-width:0;width:100%}
 .upRow.up2{grid-template-columns:1fr auto}.upRow.up2.now b,.upRow.up2.now span{color:var(--acc)}
 .upSet{font-family:var(--uifont);font-size:12px;color:var(--tx2);margin:6px 0 0}
 .upTl{position:relative;height:340px;border-radius:10px;background:var(--s1);overflow:hidden}.upTl .blk2{position:absolute;left:0;border-radius:0 6px 6px 0;background:var(--z);opacity:.9}.upTl .lb{position:absolute;right:8px;font-family:var(--numfont);font-size:12px;color:var(--tx);white-space:nowrap}
@@ -1436,17 +1440,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <input type="file" id="fVid" accept="video/*" hidden>
   <div id="toast"></div>
   <div id="controls">
-    <button id="btnPause">Pause</button>
-    <button id="btnSkip" title="Intervall überspringen">Intervall überspringen</button>
+    <button id="btnPause" class="cico" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button id="btnSkip" class="cico" title="Intervall überspringen" aria-label="Intervall überspringen"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><rect x="16" y="5" width="3" height="14" rx="1"/></svg></button>
     <div class="grp" id="grpBias"><button id="bDown">−</button><span id="biasLbl">Intensität</span><button id="bUp">+</button></div>
     <div class="grp" id="grpDiff" hidden>Schwierigkeit <input type="range" id="rDiff" min="0" max="100" step="5"><span id="diffLbl"></span></div>
-    <button class="danger" id="btnStop">■ Beenden</button>
+    <button class="danger cico" id="btnStop" title="Fahrt beenden (zweimal drücken)" aria-label="Fahrt beenden"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
   </div>
 
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 8.9</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.0</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1669,8 +1673,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="card" style="width:min(480px,100%)">
       <h2>Workout geschafft</h2>
       <p class="sub" id="woEndTxt"></p>
-      <p class="sub">Die Fahrt ist angehalten. Du kannst sie jetzt beenden und speichern oder ohne Vorgaben als freie Fahrt weiterfahren.</p>
-      <div class="actions"><button id="woEndFree">Freie Fahrt weiter</button><button class="primary" id="woEndStop">Fahrt beenden</button></div>
+      <p class="sub">Die Fahrt ist angehalten. Beenden und speichern – oder weiterfahren:</p>
+      <div class="woEndOpt"><b>Fester Wattwert</b><span><input type="number" id="woEndW" min="50" max="1000" step="5"> W</span><button id="woEndWatt">Weiter mit Wattwert</button></div>
+      <div class="woEndOpt"><b>Workout anhängen</b><select id="woEndSel"></select><button id="woEndNext">Workout starten</button></div>
+      <div class="woEndOpt"><b>Freie Fahrt</b><span class="sub">Widerstand folgt der Strecke</span><button id="woEndFree">Freie Fahrt weiter</button></div>
+      <div class="actions"><button class="primary" id="woEndStop">Fahrt beenden</button></div>
     </div>
   </div>
 
@@ -1761,7 +1768,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </div>
 
 <footer>
-  <div class="pane"><div class="cap" id="profCap">Höhenprofil</div><canvas id="prof"></canvas></div>
+  <div class="pane"><div class="cap" id="profCap">Höhenprofil</div><div id="profInfo"></div><canvas id="prof"></canvas></div>
   <div class="pane"><div class="cap" id="woCap">Workout</div><canvas id="woc"></canvas></div>
 </footer>
 </div>
@@ -2647,7 +2654,12 @@ const pmFresh = () => !!pm && Date.now() - live.pmLast < 3000 && live.pmRaw != n
 const avgHist = h => h.length ? h.reduce((a, x) => a + x[1], 0) / h.length : 0;
 let wakeLock = null;
 
+// Land einer Strecke (für die Info unten im Höhenprofil)
+const RT_LAND = {"wo_stelvio": "Italien", "wo_mortirolo": "Italien", "wo_sella": "Italien", "wo_glockner": "Österreich", "wo_flandern": "Belgien", "wo_champs": "Frankreich", "wo_huy": "Belgien", "wo_angliru": "Spanien", "wo_teide": "Spanien (Teneriffa)", "wo_haleakala": "USA (Hawaii)", "wo_centralpark": "USA", "wo_fuji": "Japan", "wo_chapmans": "Südafrika", "wo_bigsur": "USA", "wo_blueSky": "USA", "wo_lemmon": "USA", "wo_buller": "Australien", "wo_willunga": "Australien", "wo_trollstigen": "Norwegen", "al_ventoux_mal": "Frankreich", "al_galibier_sud": "Frankreich", "al_croixdefer": "Frankreich", "al_madeleine": "Frankreich", "al_izoard": "Frankreich", "al_iseran": "Frankreich", "al_colombier": "Frankreich", "al_zoncolan": "Italien", "al_trecime": "Italien", "al_gavia": "Italien", "al_giau": "Italien", "al_grimsel": "Schweiz", "al_furka": "Schweiz", "al_susten": "Schweiz", "al_gotthard": "Schweiz", "al_kitzbuehel": "Österreich", "al_timmelsjoch": "Österreich", "kl_poggio": "Italien", "kl_cipressa": "Italien", "kl_ghisallo": "Italien", "kl_sormano": "Italien", "kl_cauberg": "Niederlande", "pro_roubaix": "Frankreich", "pro_alpe": "Frankreich", "pro_ventoux": "Frankreich", "pro_tourmalet": "Frankreich", "pro_galibier": "Frankreich"};
+const routeLand = r => RT_LAND[r.id] || (/^(ka|tu|fr|be)_/.test(r.id) ? 'Deutschland' : /^ma_/.test(r.id) ? 'Spanien (Mallorca)' : '');
+function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
+  try { profInfo(); } catch (e) {}
   try { layoutForRoute(); } catch (e) {}
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
   if (!trainer) { toast('Noch kein Trainer verbunden – bitte oben unter „Connections“ den Trainer verbinden (oder die Demo starten).', 6000); setTimeout(() => { connDD.classList.add('open'); $('#btnConn').setAttribute('aria-expanded', true); updConnServices(); }, 0); return; }
@@ -2655,7 +2667,7 @@ function startRide() {
   Object.assign(ride, { state: 'running', started: false, elapsed: 0, distance: 0, v: 0, heading: 0, samples: [], lastSec: -1, bias: dayBias(), wSkip: 0, lastSent: {}, startTs: Date.now(), route, workout: workoutById(settings.workoutId), woDone: false, finished: false, textIdx: 0, poiIdx: 0, lap: 0, lastSave: 0, beeped: -1, tgt: [] });
   stopArmed = 0;
   $('#setup').style.display = 'none'; $('#controls').style.display = 'flex';
-  $('#btnPause').textContent = 'Pause';
+  pauseBtn(false);
   updateControls();
   requestWake();
   ensureAudio();
@@ -2667,16 +2679,28 @@ function startRide() {
   loadGhost().then(() => { if (ghost.on) setTimeout(() => toast('Der Geist fährt mit: deine schnellste Fahrt hier vom ' + new Date(ghost.date).toLocaleDateString('de-DE') + '.', 5000), warn.length ? 9500 : 6500); });
 }
 // Workout zu Ende: Fahrt anhalten, dann beenden oder bewusst als freie Fahrt weiterfahren
+const ICO_PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>', ICO_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
+function pauseBtn(paused) { const b = $('#btnPause'); b.innerHTML = paused ? ICO_PLAY : ICO_PAUSE; b.title = paused ? 'Weiter' : 'Pause'; b.setAttribute('aria-label', b.title); }
 function woEnd() {
-  if (ride.state === 'running') { ride.state = 'paused'; $('#btnPause').textContent = 'Weiter'; vidControl(false); }
+  if (ride.state === 'running') { ride.state = 'paused'; pauseBtn(true); vidControl(false); }
   $('#woEndTxt').textContent = (ride.workout?.name || 'Workout') + ' · ' + fmtT(ride.elapsed) + ' · ' + (ride.distance / 1000).toFixed(1).replace('.', ',') + ' km';
+  $('#woEndW').value = Math.round((settings.manualW || 150) / 5) * 5;
+  $('#woEndSel').innerHTML = woCats().filter(c => !['Plan', 'Frei'].includes(c)).map(c => `<optgroup label="${esc(c)}">${(c === 'Beliebt' ? FAV_WORKOUTS : allWorkouts().filter(w => woCat(w) === c)).map(w => `<option value="${esc(w.id)}">${esc(w.name)} · ${fmtT(woTotal(w))}</option>`).join('')}</optgroup>`).join('');
   $('#woEndDlg').style.display = 'flex';
 }
+// weiterfahren: neues Workout bzw. fester Wattwert, Zeit im Workout beginnt wieder bei 0, Name wird angehängt
+function woContinue(wo) {
+  ride.woPrev = [ride.woPrev, ride.workout && !ride.workout.manual ? ride.workout.name : null].filter(Boolean).join(' + ') || null;
+  ride.workout = wo; ride.woDone = false; ride.wSkip = -ride.elapsed; ride.ivAcc = null; ride.lastIv = null; ride.ivDone = {}; ride.beeped = -1; ride.textIdx = 0;
+  $('#woEndDlg').style.display = 'none'; controlTrainer(true); if (ride.state === 'paused') pauseRide(); try { renderUpList(wo, 0); } catch (e) {}
+}
+$('#woEndWatt').onclick = () => { settings.manualW = clamp(+$('#woEndW').value || 150, 50, 1000); saveSettings(); woContinue(workoutById('manual')); toast('Weiter mit festen ' + settings.manualW + ' W – mit +/− anpassbar.', 4000); };
+$('#woEndNext').onclick = () => { const w = workoutById($('#woEndSel').value); if (!w) return; woContinue(w); toast('Weiter mit „' + w.name + '“.', 4000); };
 $('#woEndStop').onclick = () => { $('#woEndDlg').style.display = 'none'; stopArmed = Date.now(); stopRide(); };
 $('#woEndFree').onclick = () => { $('#woEndDlg').style.display = 'none'; controlTrainer(true); if (ride.state === 'paused') pauseRide(); toast('Freie Fahrt – der Widerstand folgt jetzt der Strecke.', 4000); };
 function pauseRide() {
-  if (ride.state === 'running') { ride.state = 'paused'; $('#btnPause').textContent = 'Weiter'; toast('Pausiert'); vidControl(false); }
-  else if (ride.state === 'paused') { ride.state = 'running'; $('#btnPause').textContent = 'Pause'; lastTick = performance.now(); vidControl(true); }
+  if (ride.state === 'running') { ride.state = 'paused'; pauseBtn(true); toast('Pausiert'); vidControl(false); }
+  else if (ride.state === 'paused') { ride.state = 'running'; pauseBtn(false); lastTick = performance.now(); vidControl(true); }
 }
 function stopRide() {
   if (live.pmK) saveSettings(); // gelernten PowerMatch-Faktor merken
@@ -2695,7 +2719,7 @@ function stopRide() {
 }
 let stopArmed = 0;
 function confirmStop() { if (Date.now() - stopArmed < 4000) return true; stopArmed = Date.now(); toast('Nochmal „Beenden“ drücken, um die Fahrt abzuschließen.'); return false; }
-function rideRecord() { return { start: ride.startTs, routeName: ride.route.name, routeId: ride.route.id, workoutName: ride.workout?.name || null, woId: ride.workout?.id || null, tgt: ride.tgt, ramp: !!ride.workout?.ramp, ftp: settings.ftp, samples: ride.samples, timer: ride.elapsed, pmX2: !!settings.pmX2, done: true }; }
+function rideRecord() { return { start: ride.startTs, routeName: ride.route.name, routeId: ride.route.id, workoutName: [ride.woPrev, ride.workout && !ride.workout.manual ? ride.workout.name : null].filter(Boolean).join(' + ') || ride.workout?.name || null, woId: ride.workout?.id || null, tgt: ride.tgt, ramp: !!ride.workout?.ramp, ftp: settings.ftp, samples: ride.samples, timer: ride.elapsed, pmX2: !!settings.pmX2, done: true }; }
 
 function currentTarget() {
   const wo = ride.workout; if (!wo || ride.woDone) return null;
@@ -2791,7 +2815,7 @@ function tick() {
       if (leg !== ride.leg) { ride.leg = leg; ride.finished = true; ride.poiIdx = leg % 2 ? (route.pois || []).length : 0;
         toast(leg % 2 ? (KA_SUMMIT[route.id] || /Bergig/.test(routeTags(route)) ? 'Oben angekommen – jetzt geht es runter und dann wieder hoch.' : 'Ende der Strecke – es geht in Gegenrichtung zurück.') : 'Wieder am Start – auf ein Neues!', 5000); } }
     const sec = Math.floor(ride.elapsed);
-    if (sec > ride.lastSec && settings.svOn) { svUpdate(); svAim(); }
+    if (sec > ride.lastSec && settings.svOn) svUpdate();
     if (sec > ride.lastSec && ml.on) mlUpdate();
     if (sec > ride.lastSec) { ride.lastSec = sec; recordSample(); controlTrainer(); }
     if (ride.elapsed - ride.lastSave > 60) { ride.lastSave = ride.elapsed; LS.set('kurbel.lastRide', Object.assign(rideRecord(), { done: false })); }
@@ -3228,9 +3252,10 @@ async function svUpdate(force) {
     const loc = res.data.location;
     if (loc.pano !== sv.lastPano) {
       sv.lastPano = loc.pano; sv.panoLL = [loc.latLng.lat(), loc.latLng.lng()];
-      const ah = latLonAt(route, d + 60);
+      // Blick in Fahrtrichtung die Straße entlang (Richtung der Straße an dieser Stelle, nicht auf einen Punkt gezielt); danach bleibt der Blick ruhig
+      const b0 = latLonAt(route, Math.max(0, d - 10)), b1 = latLonAt(route, d + 40);
       sv.pano.setPano(loc.pano);
-      sv.head = bearingDeg(sv.panoLL[0], sv.panoLL[1], ah[0], ah[1]);
+      sv.head = bearingDeg(b0[0], b0[1], b1[0], b1[1]);
       sv.pano.setPov({ heading: sv.head, pitch: -2 });
       sv.pano.setZoom(0);
       svCount(); svMsg('');
@@ -3263,6 +3288,22 @@ function v3Route() {
   }
   v3.routeId = route.id; v3.bear = null;
 }
+// Kamera nicht in den Berg fliegen lassen: Sichtlinie von der Kamera (hinter dir) zum Fahrer prüfen; liegt Gelände davor, flacher von oben schauen
+function v3SafePitch(p, bear) {
+  const m = v3.map, H = m.getCanvas().clientHeight || 600, rad = Math.PI / 180, lat = p[1];
+  const mpp = 40075016.686 * Math.cos(lat * rad) / (512 * Math.pow(2, 15)), D = (H / 2) / Math.tan(0.6435 / 2) * mpp;
+  const c0 = m.queryTerrainElevation(p); if (c0 == null) return 68;
+  const back = (bear + 180) * rad;
+  for (let pitch = 68; pitch >= 20; pitch -= 6) {
+    const dh = D * Math.sin(pitch * rad), dz = D * Math.cos(pitch * rad); let ok = true;
+    for (const f of [0.2, 0.4, 0.6, 0.8, 1]) {
+      const dist = dh * f, q = [p[0] + Math.sin(back) * dist / (111320 * Math.cos(lat * rad)), p[1] + Math.cos(back) * dist / 111320];
+      const t = m.queryTerrainElevation(q); if (t != null && t > c0 + dz * f - 40) { ok = false; break; }
+    }
+    if (ok) return pitch;
+  }
+  return 20;
+}
 function v3Frame() {
   if (!v3.on) return;
   v3.raf = requestAnimationFrame(v3Frame);
@@ -3273,7 +3314,9 @@ function v3Frame() {
   const p = v3Pos(d), a = v3Pos(d + 250), r = Math.PI / 180;
   const b = Math.atan2((a[0] - p[0]) * Math.cos(p[1] * r), a[1] - p[1]) / r;
   if (v3.bear == null) v3.bear = b; else v3.bear += (((b - v3.bear + 540) % 360) - 180) * 0.03;
-  v3.map.jumpTo({ center: p, bearing: v3.bear, pitch: 68, zoom: 15 });
+  if ((v3.n = (v3.n || 0) + 1) % 8 === 1 || v3.pTgt == null) v3.pTgt = v3SafePitch(p, v3.bear);
+  v3.pitch = v3.pitch == null ? v3.pTgt : v3.pitch + (v3.pTgt - v3.pitch) * (v3.pTgt < v3.pitch ? 0.12 : 0.03); // schnell steiler weg vom Hang, langsam zurück
+  v3.map.jumpTo({ center: p, bearing: v3.bear, pitch: v3.pitch, zoom: 15 });
   v3.map.getSource('me')?.setData({ type: 'Point', coordinates: p });
 }
 async function v3Activate(on) {

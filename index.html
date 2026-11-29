@@ -1451,7 +1451,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.2</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.3</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2179,8 +2179,8 @@ const PROG_WORKOUTS = Object.entries(PROG).flatMap(([k, P]) => P.steps.map((st, 
     name = `${sets}×${n}`; nxt = nx && `${nx[0]}×${nx[1]}`;
     desc = `${sets} Serien à ${n}× ${P.on} s @ ${P.pOn} % / ${P.off} s @ ${P.pOff} %, ${P.rest} min Pause zwischen den Serien – ${Math.round(sets * n * P.on / 60)} min hart.`;
   }
-  const w = wk('prog_' + idk + '_' + st[0] + 'x' + st[1], 'VO2max', `${k} · Stufe ${i + 1} · ${name}`,
-    `Stufe ${i + 1} von ${N}: ` + desc + (last ? ' Höchste Stufe – als Nächstes lieber die Intensität etwas anheben.' : ` Klappt alles sauber, nächstes Mal Stufe ${i + 2} (${nxt}).`), segs);
+  const w = wk('prog_' + idk + '_' + st[0] + 'x' + st[1], 'VO2max', `${k} · ${name}`,
+    desc + (last ? ' Längste Variante – als Nächstes lieber die Intensität etwas anheben.' : ` Klappt alles sauber, nächstes Mal ${nxt}.`), segs);
   w.sub = k; return w;
 }));
 const WO_CATS = ['Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'HIT', 'Sprint', 'Erholung', 'Test', ...LIB_CATS];
@@ -2673,7 +2673,7 @@ function startRide() {
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
   if (!trainer) { toast('Noch kein Trainer verbunden – bitte oben unter „Connections“ den Trainer verbinden (oder die Demo starten).', 6000); setTimeout(() => { connDD.classList.add('open'); $('#btnConn').setAttribute('aria-expanded', true); updConnServices(); }, 0); return; }
   readSetup();
-  Object.assign(ride, { state: 'running', started: false, elapsed: 0, distance: 0, v: 0, heading: 0, samples: [], lastSec: -1, bias: dayBias(), wSkip: 0, lastSent: {}, startTs: Date.now(), route, workout: workoutById(settings.workoutId), woDone: false, finished: false, textIdx: 0, poiIdx: 0, lap: 0, lastSave: 0, beeped: -1, tgt: [] });
+  Object.assign(ride, { state: 'running', started: false, elapsed: 0, distance: 0, v: 0, heading: 0, samples: [], lastSec: -1, bias: dayBias(), wSkip: 0, lastSent: {}, ivAcc: null, lastIv: null, ivDone: {}, ivTail: null, ivComp: 0, startTs: Date.now(), route, workout: workoutById(settings.workoutId), woDone: false, finished: false, textIdx: 0, poiIdx: 0, lap: 0, lastSave: 0, beeped: -1, tgt: [] });
   stopArmed = 0;
   $('#setup').style.display = 'none'; $('#controls').style.display = 'flex';
   pauseBtn(false);
@@ -2745,7 +2745,12 @@ function controlTrainer(force) {
   if (tgt != null && ride.state === 'running') { const ah = currentTarget(ERG_LEAD); if (ah != null && ah > tgt) tgt = ah; }
   const L = ride.lastSent, now = Date.now();
   if (tgt != null) {
-    const off = pmActive() ? Math.round(tgt * (live.pmK || 0)) : 0, cmd = tgt + off; live.pmOffset = off;
+    // Intervall-Ausgleich: was am Anfang (Anlaufen) und erfahrungsgemäß am Ende (Nachlassen) fehlt, in der Mitte draufpacken, damit der Ø das Ziel trifft
+    let comp = 0; const a = ride.ivAcc, wo = ride.workout;
+    if (a && a.n >= 3 && wo && !wo.manual && ride.state === 'running') { const iv = woIntervals(wo)[a.ix], rem = iv ? iv.end - (ride.elapsed + ride.wSkip) : 0;
+      if (rem > 4) comp = Math.round(clamp(((a.g - a.p) + (ride.ivTail || 0)) / (rem - 3), -tgt * .03, tgt * .06)); }
+    ride.ivComp = comp;
+    const off = pmActive() ? Math.round((tgt + comp) * (live.pmK || 0)) : 0, cmd = tgt + comp + off; live.pmOffset = off;
     if (L.tgt == null || Math.abs(L.tgt - tgt) > 15) ride.tgtTs = now; // Sprung im Workout: Trainer erst einregeln lassen
     if (force || L.mode !== 'erg' || L.tgt !== tgt || Math.abs(L.v - cmd) >= 3 || now - L.t > 10000) { trainer.setTargetPower(cmd); Object.assign(L, { mode: 'erg', v: cmd, tgt, off, t: now }); }
   } else {
@@ -2816,8 +2821,8 @@ function tick() {
         const tx = wo.texts || []; while (ride.textIdx < tx.length && tx[ride.textIdx].t <= t) { if (tx[ride.textIdx].t > t - 3) toast(tx[ride.textIdx].msg, 5000); ride.textIdx++; }
         const sa = segAt(wo, t);
         { const IV = woIntervals(wo), ix = IV.findIndex(iv => t >= iv.start && t < iv.end), tg = currentTarget(); // Ø je Intervall
-          if (ix >= 0) { if (ride.ivAcc?.ix !== ix) ride.ivAcc = { ix, p: 0, g: 0, n: 0 }; ride.ivAcc.p += live.power * dt; ride.ivAcc.g += (tg || 0) * dt; ride.ivAcc.n += dt; }
-          else if (ride.ivAcc && ride.ivAcc.n > 0) { const a = ride.ivAcc; ride.lastIv = { ix: a.ix, avg: a.p / a.n, tgt: a.g / a.n }; (ride.ivDone ||= {})[a.ix] = ride.lastIv; ride.ivAcc = null; } }
+          if (ix >= 0) { if (ride.ivAcc?.ix !== ix) ride.ivAcc = { ix, p: 0, g: 0, n: 0, tail: 0 }; ride.ivAcc.p += live.power * dt; ride.ivAcc.g += (tg || 0) * dt; ride.ivAcc.n += dt; if (IV[ix].end - t <= 4) ride.ivAcc.tail += ((tg || 0) - live.power) * dt; }
+          else if (ride.ivAcc && ride.ivAcc.n > 0) { const a = ride.ivAcc; ride.lastIv = { ix: a.ix, avg: a.p / a.n, tgt: a.g / a.n }; if (a.n > 15) ride.ivTail = Math.max(0, ride.ivTail == null ? a.tail : .6 * ride.ivTail + .4 * a.tail); /* gelernt: wie viel am Intervall-Ende fehlt */ (ride.ivDone ||= {})[a.ix] = ride.lastIv; ride.ivAcc = null; } }
         if (sa && sa.rem <= 3.05 && sa.i < wo.segs.length - 1) { const k = Math.ceil(sa.rem); if (k !== ride.beeped) { ride.beeped = k; beep(k <= 1 ? 1046 : 660, .12); } }
         else ride.beeped = -1;
       }
@@ -4608,7 +4613,7 @@ function coachSuggest(rides, P) {
     // nächste Stufe der zuletzt gefahrenen VO2max-Progression
     const lp = recent.find(r => (r.woId || '').startsWith('prog_')), lw = lp && PROG_WORKOUTS.findIndex(w => w.id === lp.woId);
     const nextProg = lw >= 0 ? (PROG_WORKOUTS[lw + 1]?.sub === PROG_WORKOUTS[lw].sub ? PROG_WORKOUTS[lw + 1] : PROG_WORKOUTS[lw]) : null;
-    const vo2 = () => nextProg ? add(nextProg.id, 'VO2max-Progression', (nextProg.id === lp.woId ? 'Höchste Stufe erreicht – nochmal, gern mit etwas mehr Intensität.' : 'Nächste Stufe nach ' + PROG_WORKOUTS[lw].name.split(' · ').slice(-1)[0] + ' ' + fmtD((now - lp.start) / day) + '.') + ' Hebt deine Spitzenleistung.')
+    const vo2 = () => nextProg ? add(nextProg.id, 'VO2max-Progression', (nextProg.id === lp.woId ? 'Längste Variante erreicht – nochmal, gern mit etwas mehr Intensität.' : 'Nächster Schritt nach ' + PROG_WORKOUTS[lw].name.split(' · ').slice(-1)[0] + ' ' + fmtD((now - lp.start) / day) + '.') + ' Hebt deine Spitzenleistung.')
       : add(pick(['vo2_5x4', 'prog_30_15_3x9', 'prog_40_20_3x8', 'prog_30_30_3x8', 'prog_4_5_4x4']), 'VO2max', 'Kurze, harte Intervalle – VO2max zuletzt ' + fmtD(sVo2) + '. Hebt deine Spitzenleistung.');
     const thr = () => add(pick(['ss3x10', 'thr3x12', 'lib_mit_sweet_spot_3x12_min', 'ss2x20', 'lib_mit_swsp_4x8_min']), 'Sweet Spot / Schwelle', 'Lange, zügige Intervalle – zuletzt ' + fmtD(sThr) + '. Hebt deine FTP.');
     if (vo2First) { vo2(); thr(); } else { thr(); vo2(); }

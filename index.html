@@ -124,7 +124,7 @@ details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 #mapTools button{background:var(--hud);backdrop-filter:blur(6px);font-size:13px;padding:7px 12px}
 #controls button.cico{width:40px;height:40px;padding:0!important;display:grid;place-items:center;border-radius:50%!important}#controls button.cico svg{display:block}
 .leaflet-control-attribution,.maplibregl-ctrl-attrib-inner{font-size:9px!important;line-height:1.3!important;opacity:.75}.maplibregl-ctrl-attrib.maplibregl-compact{min-height:18px}
-#profInfo{position:absolute;top:6px;left:10px;font-size:12px;color:var(--tx2);pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 20px)}#profInfo b{color:var(--tx);font-weight:600}
+#profInfo,#woFoot{position:absolute;top:6px;left:10px;font-size:12px;color:var(--tx2);pointer-events:none;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 20px)}#profInfo b,#woFoot b{color:var(--tx);font-weight:600}
 #mapTools button.ico{width:38px;height:38px;padding:0!important;display:grid;place-items:center;border-radius:50%!important}#mapTools button.ico svg{display:block}#mapTools .t3d{font-size:13px;font-weight:600;letter-spacing:.02em}
 #mapTools button.ico.on{background:var(--sel)!important;color:var(--onsel)!important}
 #mapTools{align-items:flex-end}
@@ -1451,7 +1451,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.1</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.2</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1770,7 +1770,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 <footer>
   <div class="pane"><div class="cap" id="profCap">Höhenprofil</div><div id="profInfo"></div><canvas id="prof"></canvas></div>
-  <div class="pane"><div class="cap" id="woCap">Workout</div><canvas id="woc"></canvas></div>
+  <div class="pane"><div class="cap" id="woCap">Workout</div><div id="woFoot"></div><canvas id="woc"></canvas></div>
 </footer>
 </div>
 <div id="dropHint">GPX (z. B. aus komoot) oder Workout hier ablegen</div>
@@ -2658,6 +2658,14 @@ let wakeLock = null;
 // Land einer Strecke (für die Info unten im Höhenprofil)
 const RT_LAND = {"wo_stelvio": "Italien", "wo_mortirolo": "Italien", "wo_sella": "Italien", "wo_glockner": "Österreich", "wo_flandern": "Belgien", "wo_champs": "Frankreich", "wo_huy": "Belgien", "wo_angliru": "Spanien", "wo_teide": "Spanien (Teneriffa)", "wo_haleakala": "USA (Hawaii)", "wo_centralpark": "USA", "wo_fuji": "Japan", "wo_chapmans": "Südafrika", "wo_bigsur": "USA", "wo_blueSky": "USA", "wo_lemmon": "USA", "wo_buller": "Australien", "wo_willunga": "Australien", "wo_trollstigen": "Norwegen", "al_ventoux_mal": "Frankreich", "al_galibier_sud": "Frankreich", "al_croixdefer": "Frankreich", "al_madeleine": "Frankreich", "al_izoard": "Frankreich", "al_iseran": "Frankreich", "al_colombier": "Frankreich", "al_zoncolan": "Italien", "al_trecime": "Italien", "al_gavia": "Italien", "al_giau": "Italien", "al_grimsel": "Schweiz", "al_furka": "Schweiz", "al_susten": "Schweiz", "al_gotthard": "Schweiz", "al_kitzbuehel": "Österreich", "al_timmelsjoch": "Österreich", "kl_poggio": "Italien", "kl_cipressa": "Italien", "kl_ghisallo": "Italien", "kl_sormano": "Italien", "kl_cauberg": "Niederlande", "pro_roubaix": "Frankreich", "pro_alpe": "Frankreich", "pro_ventoux": "Frankreich", "pro_tourmalet": "Frankreich", "pro_galibier": "Frankreich"};
 const routeLand = r => RT_LAND[r.id] || (/^(ka|tu|fr|be)_/.test(r.id) ? 'Deutschland' : /^ma_/.test(r.id) ? 'Spanien (Mallorca)' : '');
+function woFoot() { // Workout-Name unten im Workout-Feld, wie die Streckeninfo
+  const el = $('#woFoot'); if (!el) return; const on = ride.state === 'running' || ride.state === 'paused', wo = on ? ride.workout : workoutById(settings.workoutId); let h;
+  if (!wo) h = '<b>Freie Fahrt</b>';
+  else if (wo.manual) h = `<b>Fester Wert</b> · ${Math.round(settings.manualW)} W`;
+  else { const t = on ? ride.elapsed + (ride.wSkip || 0) : 0, IV = woIntervals(wo), ix = IV.findIndex(iv => t < iv.end);
+    h = `<b>${esc(wo.name)}</b> · ${Math.round(woTotal(wo) / 60)} min${IV.length ? ` · Intervall ${ix < 0 ? IV.length : Math.min(ix + 1, IV.length)}/${IV.length}` : ''}${ride.woDone ? ' · fertig' : ''}`; }
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
 function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
   try { profInfo(); } catch (e) {}
@@ -2722,16 +2730,19 @@ let stopArmed = 0;
 function confirmStop() { if (Date.now() - stopArmed < 4000) return true; stopArmed = Date.now(); toast('Nochmal „Beenden“ drücken, um die Fahrt abzuschließen.'); return false; }
 function rideRecord() { return { start: ride.startTs, routeName: ride.route.name, routeId: ride.route.id, workoutName: [ride.woPrev, ride.workout && !ride.workout.manual ? ride.workout.name : null].filter(Boolean).join(' + ') || ride.workout?.name || null, woId: ride.workout?.id || null, tgt: ride.tgt, ramp: !!ride.workout?.ramp, ftp: settings.ftp, samples: ride.samples, timer: ride.elapsed, pmX2: !!settings.pmX2, done: true }; }
 
-function currentTarget() {
+function currentTarget(lead) {
   const wo = ride.workout; if (!wo || ride.woDone) return null;
   if (wo.manual) return Math.round(settings.manualW);
-  const sa = segAt(wo, ride.elapsed + ride.wSkip); if (!sa) return null;
+  const sa = segAt(wo, ride.elapsed + ride.wSkip + (lead || 0)); if (!sa) return null;
   const w = segWatts(sa.s, sa.tIn / sa.s.dur, settings.ftp); if (w == null) return null;
   return Math.round(w * (1 + ride.bias / 100));
 }
+const ERG_LEAD = 1.5;
 function controlTrainer(force) {
   if (!trainer || !trainer.controllable) return;
-  const tgt = (ride.state === 'running' || ride.state === 'paused') && settings.erg ? currentTarget() : null;
+  let tgt = (ride.state === 'running' || ride.state === 'paused') && settings.erg ? currentTarget() : null;
+  // Vorlauf: Der Trainer braucht ≈ 1–2 s bis zur neuen Last – höhere Ziele daher 1,5 s früher schicken, niedrigere erst zum echten Ende
+  if (tgt != null && ride.state === 'running') { const ah = currentTarget(ERG_LEAD); if (ah != null && ah > tgt) tgt = ah; }
   const L = ride.lastSent, now = Date.now();
   if (tgt != null) {
     const off = pmActive() ? Math.round(tgt * (live.pmK || 0)) : 0, cmd = tgt + off; live.pmOffset = off;
@@ -2819,6 +2830,7 @@ function tick() {
     if (sec > ride.lastSec && settings.svOn) svUpdate();
     if (sec > ride.lastSec && ml.on) mlUpdate();
     if (sec > ride.lastSec) { ride.lastSec = sec; recordSample(); controlTrainer(); }
+    else if (settings.erg && trainer?.controllable && ride.lastSent?.mode === 'erg') { const a = currentTarget(), b = currentTarget(ERG_LEAD); const t = a != null && b != null && b > a ? b : a; if (t != null && t !== ride.lastSent.tgt) controlTrainer(); } // Zielwechsel sofort, nicht erst zur vollen Sekunde
     if (ride.elapsed - ride.lastSave > 60) { ride.lastSave = ride.elapsed; LS.set('kurbel.lastRide', Object.assign(rideRecord(), { done: false })); }
   }
   updateHUD();
@@ -3789,7 +3801,7 @@ function drawProfile() {
     g.fillStyle = gr > .07 ? '#f7ffd2' : gr > .04 ? '#edff9a' : gr > .015 ? '#a3ad6f' : gr < -.015 ? '#38383c' : '#5a5b56';
     const x0 = i / n * W, y = yOf(e0); g.fillRect(x0, y, W / n + 1, bot - y);
   }
-  const pd = r.loop ? ((ride.distance % r.len) + r.len) % r.len : Math.min(ride.distance, r.len);
+  const pd = routeD(r, ride.distance); // hin und zurück: Zeiger läuft auf dem Rückweg wieder zurück
   const px = pd / r.len * W, py = yOf(eleAt(r, pd));
   if (ghost.on && ride.started && (ride.state === 'running' || ride.state === 'paused')) { let gd = ghostDist(ride.elapsed); gd = r.loop ? ((gd % r.len) + r.len) % r.len : Math.min(gd, r.len); g.fillStyle = '#9a9a94'; g.fillRect(gd / r.len * W - 1, top - 8, 2, bot - top + 8); }
   g.fillStyle = cssv('--text'); g.fillRect(px - 1, top - 8, 2, bot - top + 8); g.beginPath(); g.arc(px, py, 5 * (devicePixelRatio || 1), 0, TAU); g.fillStyle = ACC(); g.fill();
@@ -3835,7 +3847,7 @@ function drawWorkout(c, wo, opts = {}) {
 }
 function frame() {
   if ((frame.n || 0) % 3 === 0) try { updateMap(); } catch (e) { console.error(e); }
-  if ((frame.n || 0) % 6 === 0) { drawProfile(); drawWorkout($('#woc'), (ride.state === 'running' || ride.state === 'paused') ? ride.workout : workoutById(settings.workoutId), { live: true, cap: $('#woCap') }); }
+  if ((frame.n || 0) % 6 === 0) { try { woFoot(); } catch (e) {} drawProfile(); drawWorkout($('#woc'), (ride.state === 'running' || ride.state === 'paused') ? ride.workout : workoutById(settings.workoutId), { live: true, cap: $('#woCap') }); }
   frame.n = (frame.n || 0) + 1;
   requestAnimationFrame(frame);
 }

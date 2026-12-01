@@ -165,6 +165,7 @@ details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 .hasUp #wbox .wsubInfo,.hasUp #wbox .wlast{display:none}
 .upHead{display:flex;align-items:center;gap:6px;margin-bottom:4px}.upHead h4{margin:0;flex:1}.upHead small{font-family:var(--numfont);font-size:12px;color:var(--tx2)}.upHead button{padding:0 8px!important;font-size:13px!important;line-height:20px;min-width:0}
 .woEndOpt{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.woEndOpt input{width:90px}.woEndOpt select{min-width:0;width:100%}
+.upLast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:var(--s1);border:1px solid var(--ln)}.upLast div{display:flex;flex-direction:column;min-width:0}.upLast small{font-size:11px;color:var(--tx2)}.upLast b{font-family:var(--numfont);font-size:18px;font-weight:500;color:var(--tx)}.upLast b i{font-style:normal;font-size:12px;color:var(--tx2)}.upLast em{font-style:normal;font-family:var(--numfont);font-size:11px;color:var(--tx2)}
 .upRow.up2{grid-template-columns:1fr auto}.upRow.up2.now b,.upRow.up2.now span{color:var(--acc)}
 .upSet{font-family:var(--uifont);font-size:12px;color:var(--tx2);margin:6px 0 0}
 .upTl{position:relative;height:340px;border-radius:10px;background:var(--s1);overflow:hidden}.upTl .blk2{position:absolute;left:0;border-radius:0 6px 6px 0;background:var(--z);opacity:.9}.upTl .lb{position:absolute;right:8px;font-family:var(--numfont);font-size:12px;color:var(--tx);white-space:nowrap}
@@ -335,6 +336,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .calGrid .cd.out{opacity:.35}.calGrid .cd.today{border-color:var(--acc);color:var(--tx)}.calGrid .cd.has{color:var(--tx);cursor:pointer}.calGrid .cd.has:hover{background:var(--s2)}
 .calGrid .cd i{display:block;border-radius:50%;background:var(--acc)}.calGrid .cd.plan i{background:transparent;border:1.5px solid var(--tx2)}
 .calSum{margin-top:8px;font-size:13px;color:var(--tx2)}
+#sumShots h3{margin:14px 0 8px}.shotGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.shotGrid figure{margin:0;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--s1)}.shotGrid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--s2)}.shotGrid figcaption{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:12px;color:var(--tx2)}.shotGrid figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sumPb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--acc);color:var(--onacc)}.sumPb b{font-size:16px}.sumPb div{font-size:14px;margin-top:4px;font-family:var(--numfont)}.coachRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
 .coachCard{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .coachCard .ctag{font-size:12px;color:var(--tx2);font-weight:700;display:flex;align-items:center;gap:6px}.coachCard .ctag i{width:8px;height:8px;border-radius:50%;background:var(--cc,var(--acc))}
@@ -1451,7 +1453,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.3</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.4</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1655,6 +1657,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="stats" id="sumStats"></div>
       <canvas id="sumchart"></canvas>
       <div class="sumPb" id="sumPb" style="display:none"></div>
+      <div id="sumShots" style="display:none"></div>
       <div class="hint" id="sumFtp" style="margin-top:8px"></div>
       <div id="stravaMsg"></div>
       <div class="actions">
@@ -2668,6 +2671,7 @@ function woFoot() { // Workout-Name unten im Workout-Feld, wie die Streckeninfo
 }
 function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
+  shots.list = []; shots.lastD = -1e9; shots.busy = false;
   try { profInfo(); } catch (e) {}
   try { layoutForRoute(); } catch (e) {}
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
@@ -2834,7 +2838,7 @@ function tick() {
     const sec = Math.floor(ride.elapsed);
     if (sec > ride.lastSec && settings.svOn) svUpdate();
     if (sec > ride.lastSec && ml.on) mlUpdate();
-    if (sec > ride.lastSec) { ride.lastSec = sec; recordSample(); controlTrainer(); }
+    if (sec > ride.lastSec) { ride.lastSec = sec; recordSample(); controlTrainer(); if (sec % 4 === 0) try { shotCheck(); } catch (e) {} }
     else if (settings.erg && trainer?.controllable && ride.lastSent?.mode === 'erg') { const a = currentTarget(), b = currentTarget(ERG_LEAD); const t = a != null && b != null && b > a ? b : a; if (t != null && t !== ride.lastSent.tgt) controlTrainer(); } // Zielwechsel sofort, nicht erst zur vollen Sekunde
     if (ride.elapsed - ride.lastSave > 60) { ride.lastSave = ride.elapsed; LS.set('kurbel.lastRide', Object.assign(rideRecord(), { done: false })); }
   }
@@ -3017,7 +3021,8 @@ function renderUpList(wo, t) {
     const IV = woIntervals(wo), setOf = x => { const iv = IV.find(v => x.start < v.end); return iv && x.end > (IV.find(v => v.set === iv.set)?.start ?? 1e9) - 0.1 ? iv.set : -1; };
     const nR = settings.upRows || 6, L = ride.lastIv;
     let html = `<div class="upHead"><h4>Als Nächstes</h4><small>noch ${fmtT(woTotal(wo) - t)}</small><button data-up="-1" title="Weniger Zeilen">−</button><button data-up="1" title="Mehr Zeilen">+</button></div>`, lastSet = null;
-    if (L && L.tgt && !IV.some(v => t >= v.start && t < v.end)) html += `<div class="upRow up2 done" style="--z:var(--acc)"><b>Letztes Ø ${Math.round(L.avg)} W</b><span>Ziel ${Math.round(L.tgt)}</span></div>`;
+    if (IV.length) { const nDone = IV.filter(v => t >= v.end).length, dv = L && L.tgt ? Math.round(L.avg - L.tgt) : null; // Kasten „Letztes Intervall“: Ø, Ziel, geschafft
+      html += `<div class="upLast"><div><small>Letztes Ø</small><b>${L ? Math.round(L.avg) : '–'}<i> W</i></b>${dv != null ? `<em>${dv > 0 ? '+' : dv < 0 ? '−' : '±'}${Math.abs(dv)} W</em>` : ''}</div><div><small>Ziel</small><b>${L && L.tgt ? Math.round(L.tgt) : '–'}<i> W</i></b></div><div><small>Geschafft</small><b>${nDone}<i> / ${IV.length}</i></b></div></div>`; }
     segs.slice(ci, ci + nR).forEach((x, k) => {
       const st = IV.nSets > 1 ? setOf(x) : -1;
       if (st >= 0 && st !== lastSet) { html += `<div class="upSet">Serie ${st + 1} / ${IV.nSets}</div>`; lastSet = st; } else if (st < 0) lastSet = -1;
@@ -3352,7 +3357,7 @@ async function v3Activate(on) {
         dem: { type: 'raster-dem', tiles: ['https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Höhen: Mapzen/AWS' } },
         layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0c0c0d' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.85, 'raster-contrast': 0.1 } }],
         terrain: { source: 'dem', exaggeration: 1.25 }, sky: { 'sky-color': '#1b1d22', 'horizon-color': '#3a3d44', 'fog-color': '#0c0c0d', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.4 } } });
-    v3.map.on('load', () => { $('#v3Msg').textContent = ''; v3.routeId = null; });
+    v3.map.once('style.load', () => { v3.ready = true; }); v3.map.on('load', () => { v3.ready = true; $('#v3Msg').textContent = ''; v3.routeId = null; });
   } else { $('#v3Msg').textContent = ''; setTimeout(() => v3.map.resize(), 60); }
   v3Frame();
 }
@@ -3406,6 +3411,53 @@ async function mlUpdate() {
     mlMsg('');
     if (best.id !== ml.lastId) { ml.lastId = best.id; await ml.viewer.moveTo(best.id).catch(() => {}); }
   } catch (e) { mlMsg('Mapillary: ' + (e.message || e)); } finally { ml.busy = false; }
+}
+// ---------- Bilder von unterwegs: schöne Stellen aus 3D und Street View/Mapillary für Strava ----------
+const shots = { list: [], lastD: -1e9, busy: false };
+function shotScore(d) { // hoch gelegen + Gipfel = schöne Aussicht
+  const rd = routeD(route, d), E = route.ele || [], lo = E.reduce((m, v) => v < m ? v : m, 1e9), hi = E.reduce((m, v) => v > m ? v : m, -1e9), e = eleAt(route, rd), q = hi - lo > 30 ? (e - lo) / (hi - lo) : .5;
+  const tail = route.loop ? 0 : Math.abs(rd - route.len) < 400 ? .5 : 0; // Anstiege enden am Gipfel
+  return q + tail + Math.random() * .15;
+}
+function shotCheck() {
+  if (shots.busy || !route.lat || ride.state !== 'running') return;
+  const gap = clamp(route.len / 10, 600, 3000), d = ride.distance; if (d - shots.lastD < gap) return;
+  const has3d = v3.on && v3.map && v3.ready && !$('#v3Msg')?.textContent, hasSv = settings.viewSide === 'sv' || settings.viewMain === 'sv' ? !!sv.lastPano : false, hasMl = ml.on && ml.lastId;
+  if (!has3d && !hasSv && !hasMl) return;
+  shots.lastD = d; const sc = shotScore(d), km = (routeD(route, d) / 1000).toFixed(1).replace('.', ','), alt = Math.round(eleAt(route, routeD(route, d)));
+  const meta = { score: sc, km, alt, sv: hasSv ? { pano: sv.lastPano, head: Math.round(sv.head || 0) } : null, ml: hasMl ? ml.lastId : null, img: null };
+  const keep = () => { shots.list.push(meta); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); };
+  if (!has3d) return keep();
+  shots.busy = true; const m = v3.map, mono = $('#v3d')?.classList.contains('mono');
+  m.once('render', () => {
+    try { const src = m.getCanvas(), W = 1600, H = Math.round(W * src.height / src.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); if (mono) g.filter = 'url(#k3d)'; g.drawImage(src, 0, 0, W, H); g.filter = 'none';
+      const gr = g.createLinearGradient(0, H - 150, 0, H); gr.addColorStop(0, 'rgba(12,12,13,0)'); gr.addColorStop(1, 'rgba(12,12,13,.75)'); g.fillStyle = gr; g.fillRect(0, H - 150, W, 150);
+      g.fillStyle = cssv('--acc'); g.font = '500 30px ' + cssv('--logofont'); g.fillText('kurbeln', 40, H - 40);
+      g.fillStyle = cssv('--tx'); g.font = '600 30px ' + cssv('--uifont'); g.textAlign = 'right'; g.fillText(shortName(route.name) + ' · ' + alt + ' m', W - 40, H - 40);
+      meta.img = c.toDataURL('image/jpeg', .9); keep(); } catch (e) {} finally { shots.busy = false; }
+  });
+  m.triggerRepaint();
+}
+async function shotSvUrl(x) { // Bildadresse für Street View bzw. Mapillary
+  if (x.sv && settings.gKey) return `https://maps.googleapis.com/maps/api/streetview?size=640x640&scale=2&pano=${encodeURIComponent(x.sv.pano)}&heading=${x.sv.head}&pitch=0&fov=90&key=${encodeURIComponent(settings.gKey)}`;
+  if (x.ml && settings.mlKey) { try { const r = await fetch(`https://graph.mapillary.com/${x.ml}?fields=thumb_2048_url&access_token=${encodeURIComponent(settings.mlKey)}`); return (await r.json()).thumb_2048_url || null; } catch (e) { return null; } }
+  return null;
+}
+async function shotSave(url, name) { // erst direkt herunterladen, sonst in neuem Tab öffnen (dort Rechtsklick → Speichern)
+  try { const b = url.startsWith('data:') ? await (await fetch(url)).blob() : await (await fetch(url, { mode: 'cors' })).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  catch (e) { open(url, '_blank'); }
+}
+async function showShots(rd) {
+  const box = $('#sumShots'); if (!box) return; box.style.display = 'none'; box.innerHTML = '';
+  if (rd.start !== ride.startTs || !shots.list.length) return;
+  const day = new Date(rd.start).toISOString().slice(0, 10), items = [];
+  shots.list.filter(x => x.img).slice(0, 3).forEach((x, i) => items.push({ url: x.img, lbl: '3D · km ' + x.km, name: `Kurbeln_${day}_3D_${i + 1}.jpg` }));
+  for (const [i, x] of shots.list.filter(x => x.sv || x.ml).slice(0, 3).entries()) { const u = await shotSvUrl(x); if (u) items.push({ url: u, lbl: (x.sv ? 'Street View' : 'Mapillary') + ' · km ' + x.km, name: `Kurbeln_${day}_StreetView_${i + 1}.jpg` }); }
+  if (!items.length || summaryRide !== rd) return;
+  box.innerHTML = '<h3>Bilder von unterwegs</h3><div class="shotGrid">' + items.map((it, i) => `<figure><img src="${esc(it.url)}" alt="" loading="lazy"><figcaption><span>${esc(it.lbl)}</span><button data-shot="${i}">Laden</button></figcaption></figure>`).join('') + '</div>';
+  box.onclick = e => { const b = e.target.closest('[data-shot]'); if (b) { const it = items[+b.dataset.shot]; shotSave(it.url, it.name); } };
+  box.style.display = '';
 }
 $('#iMlKey').addEventListener('change', e => { settings.mlKey = e.target.value.trim(); saveSettings(); if (ml.on) mlActivate(true); });
 // ---------- Ansichten frei anordnen: Haupt-Ansicht (groß) + optional eine daneben – je 2D-Karte, 3D oder Street View ----------
@@ -3920,7 +3972,7 @@ function showSummary(rd) {
   const t20 = /FTP-Test 20/.test(rd.workoutName || '') && st.b20, newFtp = rd.ramp && st.b1 ? Math.round(st.b1 * .75) : t20 ? Math.round(st.b20 * .95) : 0;
   $('#sumFtp').textContent = rd.ramp && st.b1 ? `Rampentest: beste 1-min-Leistung ${st.b1} W → geschätzte FTP ≈ ${newFtp} W (75 %). Im Setup übernehmen?` : t20 ? `20-min-Test: bester 20-min-Schnitt ${st.b20} W → geschätzte FTP ≈ ${newFtp} W (95 %). Im Setup übernehmen?` : '';
   if (newFtp) { const b = document.createElement('button'); b.textContent = 'FTP übernehmen'; b.style.marginLeft = '8px'; b.onclick = () => { settings.ftp = newFtp; saveSettings(); loadSetup(); b.textContent = '✓ übernommen'; }; $('#sumFtp').appendChild(b); }
-  drawSummaryChart(rd); showPbs(rd);
+  drawSummaryChart(rd); showPbs(rd); showShots(rd);
 }
 function drawSummaryChart(rd) {
   const c = $('#sumchart'), g = c.getContext('2d'), [W, H] = fitCanvas(c); g.clearRect(0, 0, W, H);

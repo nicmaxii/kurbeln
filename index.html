@@ -1394,6 +1394,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
     <div class="row2">
       <div class="m" id="grade"><div class="l">Steigung</div><div class="v"><span id="hG">0.0</span><span class="u">%</span></div><div class="cob" id="hCob">Pavé</div></div>
+      <div class="m" id="wkgBox"><div class="l">Watt/kg</div><div class="v"><span id="hWkg">0.0</span><span class="u">W/kg</span></div></div>
       <div class="m" id="ghostBox" style="display:none"><div class="l">Geist</div><div class="v"><span id="hGh">–</span></div><div class="gsub" id="hGhS"></div></div>
     </div>
     <div class="m" id="placeBox" style="display:none"><div class="l">Ort</div><div class="pv" id="hOrt">–</div><div class="gsub" id="hOrtN"></div></div>
@@ -1404,6 +1405,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="v3d" class="mono"><div id="v3Map" style="position:absolute;inset:0"></div><div id="v3Msg">3D-Ansicht wird geladen …</div><div id="v3Attr" title="Satellitenbilder © Esri, Maxar, Earthstar Geographics · Höhendaten © Mapzen/AWS">© Esri · Maxar · AWS</div></div>
   <div id="mapTools">
     <div id="viewPick"></div><button id="btnView" class="ico" title="Ansicht: anordnen, was groß ist und was daneben" aria-label="Ansicht"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M12 4.5v15"/></svg></button>
+    <button id="btnShot" class="ico" title="Screenshot: ganzer Bildschirm mit Werten, 3D und Street View – unterwegs automatisch an schönen Stellen" aria-label="Screenshot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button id="btn3D" class="ico" title="3D-Satellitenflug ein/aus" aria-label="3D"><b class="t3d">3D</b></button>
     <button id="btnSV" class="ico" title="Street View ein/aus" aria-label="Street View"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button id="btnFollow" class="ico" style="display:none" title="Karte wieder mitfahren lassen" aria-label="Karte folgen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -1453,7 +1455,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.4</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.5</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2671,7 +2673,8 @@ function woFoot() { // Workout-Name unten im Workout-Feld, wie die Streckeninfo
 }
 function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
-  shots.list = []; shots.lastD = -1e9; shots.busy = false;
+  shots.list = []; shots.manual = []; shots.lastD = -1e9; shots.busy = false;
+  if (settings.shotAuto && !cap.stream) capStart(); // Klick auf Start erlaubt die Abfrage
   try { profInfo(); } catch (e) {}
   try { layoutForRoute(); } catch (e) {}
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
@@ -2719,7 +2722,7 @@ function stopRide() {
   if (live.pmK) saveSettings(); // gelernten PowerMatch-Faktor merken
   if (ride.state !== 'running' && ride.state !== 'paused') return;
   if (ride.samples.length > 10 && !confirmStop()) return;
-  ride.state = 'done';
+  ride.state = 'done'; capStop();
   $('#controls').style.display = 'none';
   releaseWake();
   const rd = rideRecord();
@@ -2945,6 +2948,7 @@ function updateHUD() {
   updateGhostHUD(); updatePlaceHUD();
   const p3 = powerHist.length ? powerHist.reduce((a, x) => a + x[1], 0) / powerHist.length : 0;
   $('#hP').textContent = Math.round(p3);
+  $('#hWkg').textContent = (p3 / (settings.weight || 75)).toFixed(1);
   const tW = Date.now() - live.trainerLast < 2000 ? Math.round(avgHist(trainerHist)) : null;
   if (pm && devState.pm === 'on') $('#sPM').textContent = pm.name + (Date.now() - live.pmLast < 3000 ? ' · ' + Math.round(live.pmRaw ?? live.power) + ' W' + (live.pmBal != null ? ' · L/R ' + Math.round(live.pmBalLeft ? live.pmBal : 100 - live.pmBal) + '/' + Math.round(live.pmBalLeft ? 100 - live.pmBal : live.pmBal) : '') : ' · keine Daten');
   const pW = pmFresh() ? Math.round(avgHist(pmHist)) : null;
@@ -3412,8 +3416,28 @@ async function mlUpdate() {
     if (best.id !== ml.lastId) { ml.lastId = best.id; await ml.viewer.moveTo(best.id).catch(() => {}); }
   } catch (e) { mlMsg('Mapillary: ' + (e.message || e)); } finally { ml.busy = false; }
 }
-// ---------- Bilder von unterwegs: schöne Stellen aus 3D und Street View/Mapillary für Strava ----------
-const shots = { list: [], lastD: -1e9, busy: false };
+// ---------- Bilder von unterwegs: echte Screenshots (Tab-Aufnahme, Chrome fragt einmal je Fahrt) ----------
+const shots = { list: [], manual: [], lastD: -1e9, busy: false };
+const cap = { stream: null, video: null };
+async function capStart(quiet) {
+  if (cap.stream) return true;
+  if (!navigator.mediaDevices?.getDisplayMedia) { toast('Screenshots gehen in diesem Browser nicht – bitte Chrome nutzen.'); return false; }
+  try {
+    const st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser', frameRate: 5 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' });
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st; await v.play();
+    st.getVideoTracks()[0].addEventListener('ended', capStop);
+    cap.stream = st; cap.video = v; settings.shotAuto = true; saveSettings(); $('#btnShot')?.classList.add('on');
+    if (!quiet) toast('Screenshots an – an schönen Stellen nimmt Kurbeln automatisch Bilder auf, am Ende zum Laden in der Zusammenfassung.', 5000);
+    return true;
+  } catch (e) { settings.shotAuto = false; saveSettings(); toast('Ohne Freigabe keine Screenshots. Über den Kamera-Knopf rechts kannst du sie jederzeit einschalten.', 5000); return false; }
+}
+function capStop() { cap.stream?.getTracks().forEach(t => t.stop()); cap.stream = null; cap.video = null; $('#btnShot')?.classList.remove('on'); }
+function capFrame() { const v = cap.video; if (!v || !v.videoWidth) return null; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c.toDataURL('image/jpeg', .9); }
+function shotMeta(score) { const rd = routeD(route, ride.distance); return { score, km: (rd / 1000).toFixed(1).replace('.', ','), alt: Math.round(eleAt(route, rd)), img: null }; }
+$('#btnShot').onclick = async () => {
+  const first = !cap.stream; if (first && !(await capStart(true))) return;
+  setTimeout(() => { const m = shotMeta(9); m.img = capFrame(); if (!m.img) return; shots.manual.push(m); if (shots.manual.length > 6) shots.manual.shift(); toast(first ? 'Screenshot gemerkt – ab jetzt nimmt Kurbeln auch automatisch an schönen Stellen Bilder auf.' : 'Screenshot gemerkt (' + shots.manual.length + ')', first ? 4000 : 1500); }, 600);
+};
 function shotScore(d) { // hoch gelegen + Gipfel = schöne Aussicht
   const rd = routeD(route, d), E = route.ele || [], lo = E.reduce((m, v) => v < m ? v : m, 1e9), hi = E.reduce((m, v) => v > m ? v : m, -1e9), e = eleAt(route, rd), q = hi - lo > 30 ? (e - lo) / (hi - lo) : .5;
   const tail = route.loop ? 0 : Math.abs(rd - route.len) < 400 ? .5 : 0; // Anstiege enden am Gipfel
@@ -3423,7 +3447,8 @@ function shotCheck() {
   if (shots.busy || !route.lat || ride.state !== 'running') return;
   const gap = clamp(route.len / 10, 600, 3000), d = ride.distance; if (d - shots.lastD < gap) return;
   const has3d = v3.on && v3.map && v3.ready && !$('#v3Msg')?.textContent, hasSv = settings.viewSide === 'sv' || settings.viewMain === 'sv' ? !!sv.lastPano : false, hasMl = ml.on && ml.lastId;
-  if (!has3d && !hasSv && !hasMl) return;
+  if (cap.stream) { if ($('#toast').classList.contains('show') || d < 300) return; shots.lastD = d; /* nicht mit Meldung im Bild, nicht direkt am Start */ const m = shotMeta(shotScore(d)); m.img = capFrame(); if (m.img) { shots.list.push(m); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); } return; }
+  if (!has3d) return; // ohne Freigabe: nur das 3D-Bild
   shots.lastD = d; const sc = shotScore(d), km = (routeD(route, d) / 1000).toFixed(1).replace('.', ','), alt = Math.round(eleAt(route, routeD(route, d)));
   const meta = { score: sc, km, alt, sv: hasSv ? { pano: sv.lastPano, head: Math.round(sv.head || 0) } : null, ml: hasMl ? ml.lastId : null, img: null };
   const keep = () => { shots.list.push(meta); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); };
@@ -3439,21 +3464,15 @@ function shotCheck() {
   });
   m.triggerRepaint();
 }
-async function shotSvUrl(x) { // Bildadresse für Street View bzw. Mapillary
-  if (x.sv && settings.gKey) return `https://maps.googleapis.com/maps/api/streetview?size=640x640&scale=2&pano=${encodeURIComponent(x.sv.pano)}&heading=${x.sv.head}&pitch=0&fov=90&key=${encodeURIComponent(settings.gKey)}`;
-  if (x.ml && settings.mlKey) { try { const r = await fetch(`https://graph.mapillary.com/${x.ml}?fields=thumb_2048_url&access_token=${encodeURIComponent(settings.mlKey)}`); return (await r.json()).thumb_2048_url || null; } catch (e) { return null; } }
-  return null;
-}
 async function shotSave(url, name) { // erst direkt herunterladen, sonst in neuem Tab öffnen (dort Rechtsklick → Speichern)
   try { const b = url.startsWith('data:') ? await (await fetch(url)).blob() : await (await fetch(url, { mode: 'cors' })).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   catch (e) { open(url, '_blank'); }
 }
 async function showShots(rd) {
   const box = $('#sumShots'); if (!box) return; box.style.display = 'none'; box.innerHTML = '';
-  if (rd.start !== ride.startTs || !shots.list.length) return;
+  if (rd.start !== ride.startTs || !(shots.list.length + shots.manual.length)) return;
   const day = new Date(rd.start).toISOString().slice(0, 10), items = [];
-  shots.list.filter(x => x.img).slice(0, 3).forEach((x, i) => items.push({ url: x.img, lbl: '3D · km ' + x.km, name: `Kurbeln_${day}_3D_${i + 1}.jpg` }));
-  for (const [i, x] of shots.list.filter(x => x.sv || x.ml).slice(0, 3).entries()) { const u = await shotSvUrl(x); if (u) items.push({ url: u, lbl: (x.sv ? 'Street View' : 'Mapillary') + ' · km ' + x.km, name: `Kurbeln_${day}_StreetView_${i + 1}.jpg` }); }
+  [...shots.manual, ...shots.list.filter(x => x.img).slice(0, 3)].slice(0, 6).forEach((x, i) => items.push({ url: x.img, lbl: 'km ' + x.km + ' · ' + x.alt + ' m', name: `Kurbeln_${day}_${i + 1}.jpg` }));
   if (!items.length || summaryRide !== rd) return;
   box.innerHTML = '<h3>Bilder von unterwegs</h3><div class="shotGrid">' + items.map((it, i) => `<figure><img src="${esc(it.url)}" alt="" loading="lazy"><figcaption><span>${esc(it.lbl)}</span><button data-shot="${i}">Laden</button></figcaption></figure>`).join('') + '</div>';
   box.onclick = e => { const b = e.target.closest('[data-shot]'); if (b) { const it = items[+b.dataset.shot]; shotSave(it.url, it.name); } };

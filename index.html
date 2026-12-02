@@ -192,6 +192,7 @@ footer .cap{position:absolute;top:6px;left:10px;font-size:11px;color:var(--muted
 .warnbox{background:#3a2a10;border:1px solid #6b4d16;color:#f5d48a;padding:10px 12px;border-radius:8px;margin:10px 0;font-size:13px}
 #wpreview,#sumchart{width:100%;height:90px;background:var(--bg);border-radius:8px;margin-top:8px;display:block}
 #sumchart{height:150px}
+.sumTitle{display:flex;flex-direction:column;gap:4px;margin:10px 0 4px}.sumTitle span{font-size:12px;color:var(--tx2)}.sumTitle input{width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:500 15px var(--uifont)}.sumTitle input:focus{outline:none;border-color:var(--acc)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stats .m{background:var(--panel2);min-width:0}
 .stats .m .v{font-size:22px}
@@ -1455,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.5</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.6</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1655,6 +1656,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="card">
       <h2>Zusammenfassung</h2>
       <div class="hint" id="sumWhen"></div>
+      <label class="sumTitle"><span>Name bei Strava</span><input id="sumTitle" type="text" maxlength="120" spellcheck="false"></label>
       <h3>Fahrt</h3>
       <div class="stats" id="sumStats"></div>
       <canvas id="sumchart"></canvas>
@@ -3980,6 +3982,9 @@ async function showPbs(rd) {
 function showSummary(rd) {
   summaryRide = rd; const st = stats(rd); $('#stravaMsg').innerHTML = '';
   $('#summary').style.display = 'flex';
+  { const ti = $('#sumTitle'); ti.value = rideTitle(rd); ti.onchange = async () => { // eigener Name für den Strava-Upload, im Verlauf gemerkt
+      const v = ti.value.trim(); rd.title = v && v !== rideTitle(Object.assign({}, rd, { title: null })) ? v : null; if (!v) ti.value = rideTitle(rd);
+      if (rd.id) try { const r = await idb.getRide(rd.id); if (r) { r.title = rd.title; await idb.putRide(r); } } catch (e) {} }; }
   $('#sumWhen').textContent = new Date(rd.start).toLocaleString('de-DE') + ' · ' + rd.routeName + (rd.workoutName ? ' · ' + rd.workoutName : '');
   const cell = (l, v, u) => `<div class="m"><div class="l">${l}</div><div class="v">${v}<span class="u">${u}</span></div></div>`;
   $('#sumStats').innerHTML = [
@@ -5162,7 +5167,7 @@ async function stravaAccess() {
   return strava.access;
 }
 const woShort = n => (n || '').replace(/ · Stufe \d+/, ''); // „40/20 · Stufe 4 · 3×10“ → „40/20 · 3×10“
-const rideTitle = rd => { const r = rd.routeName.replace(/ · [\d.]+ km.*$/, '').replace(/^Karlsruhe · /, ''); return 'Indoor kurbeln: ' + r + (rd.workoutName ? ' · ' + woShort(rd.workoutName) : ''); };
+const rideTitle = rd => { if (rd.title) return rd.title; const r = rd.routeName.replace(/ · [\d.]+ km.*$/, '').replace(/^Karlsruhe · /, ''); return 'Indoor kurbeln: ' + r + (rd.workoutName ? ' · ' + woShort(rd.workoutName) : ''); };
 // Strava-Beschreibung (Strecke/Workout stehen schon im Titel): Kernwerte, ggf. Powermeter-Vergleich, Hinweis auf die Website
 const stravaDesc = (rd, st) => [
   `${(st.dist / 1000).toFixed(1).replace('.', ',')} km · ${fmtT(st.timer)} · NP ${Math.round(st.np)} W`,
@@ -5354,11 +5359,25 @@ async function buildShareImage(rd) {
     const T = (rd.tgt || []).map(v => typeof v === 'number' ? v : null), hasWo = T.filter(v => v).length > S.length * .3;
     const sm = []; for (let k = 0; k < N; k++) { let a = 0, q = 0; for (let j = Math.max(0, k - 3); j <= k; j++) { a += at(j)[1]; q++; } sm.push(a / q); }
     const pMax = Math.max(st.np * 1.5, ...sm, ...T.filter(Boolean).map(v => v * 1.15), 100), Y = v => cy + ch - Math.min(v, pMax) / pMax * ch;
+    let woLbl = null;
     if (hasWo) { // Workout-Ablauf als Blöcke in Zonenfarben
       g.globalAlpha = .55; // pro Sekundenspalte eine Fläche, zusammengefasst als Pfad je Farbe – keine Streifen durch Überlappung
       const byCol = {}; for (let k = 0; k < N - 1; k++) { const tg = T[idx(k)]; if (!tg) continue; const c = zoneColor(tg / (rd.ftp || settings.ftp)); (byCol[c] ||= []).push([X(k), X(k + 1), Y(tg)]); }
       for (const c in byCol) { g.fillStyle = c; g.beginPath(); byCol[c].forEach(([x0, x1, y]) => g.rect(Math.floor(x0), y, Math.ceil(x1) - Math.floor(x0), cy + ch - y)); g.fill('nonzero'); }
       g.globalAlpha = 1;
+      // Watt-Zahlen: harte Abschnitte (≥ 88 % FTP) mit kurzen Pausen dazwischen zu Serien zusammengefasst, darüber der gefahrene Ø
+      const ftp = rd.ftp || settings.ftp, runs = []; let r0 = null;
+      for (let i = 0; i < S.length; i++) { const tg = T[i]; if (r0 && r0.tg === tg) { r0.e = i; continue; } r0 = tg ? { tg, s: i, e: i } : null; if (r0) runs.push(r0); }
+      let hard = runs.filter(r => r.tg >= ftp * .88 && r.e - r.s >= 15);
+      if (!hard.length) hard = runs.filter(r => r.e - r.s > S.length * .1);
+      const grp = []; for (const r of hard) { const l = grp[grp.length - 1]; if (l && r.s - l.e <= 150 && Math.abs(r.e - r.s - (l.runs[0].e - l.runs[0].s)) < 20) { l.runs.push(r); l.e = r.e; } else grp.push({ s: r.s, e: r.e, runs: [r] }); }
+      const px = i => cx + i / (S.length - 1) * cw; let lastR = -1e9;
+      woLbl = () => { g.font = `500 20px ${MONO}`; g.textAlign = 'center';
+      for (const gr of grp) { let a = 0, q = 0, top = 1e9; for (const r of gr.runs) { for (let i = r.s; i <= r.e; i++) { a += S[i][1]; q++; } top = Math.min(top, Y(r.tg)); }
+        const n = gr.runs.length, txt = (n > 1 ? n + '× ' : '') + Math.round(a / q) + ' W', w = g.measureText(txt).width, mx = (px(gr.s) + px(gr.e)) / 2, x = clamp(mx, cx + w / 2, cx + cw - w / 2);
+        if (x - w / 2 < lastR + 10) continue; lastR = x + w / 2;
+        g.fillStyle = 'rgba(12,12,13,.75)'; g.fillRect(x - w / 2 - 6, top - 34, w + 12, 26); g.fillStyle = TX; g.fillText(txt, x, top - 14); }
+      g.textAlign = 'left'; };
     } else { // freie Fahrt: Höhenprofil
       const eMin = Math.min(...S.map(s => s[6])), eMax = Math.max(...S.map(s => s[6])) + 1;
       g.fillStyle = 'rgba(242,242,238,.08)'; g.beginPath(); g.moveTo(cx, cy + ch);
@@ -5373,6 +5392,7 @@ async function buildShareImage(rd) {
       g.strokeStyle = TX; g.lineWidth = 3; g.beginPath(); let on = false;
       hr.forEach((v, k) => { if (v == null) { on = false; return; } const y = cy + ch - (v - hMin) / (hMax - hMin) * ch * .9; on ? g.lineTo(X(k), y) : g.moveTo(X(k), y); on = true; }); g.stroke();
     }
+    if (woLbl) woLbl();
     // Legende
     g.font = `400 20px ${MONO}`; let lx = cx; const ly = cy - 18;
     const leg = (col, txt, block) => { g.fillStyle = col; if (block) g.fillRect(lx, ly - 13, 16, 16); else g.fillRect(lx, ly - 6, 22, 4); lx += block ? 24 : 30; g.fillStyle = TX2; g.fillText(txt, lx, ly + 2); lx += g.measureText(txt).width + 26; };

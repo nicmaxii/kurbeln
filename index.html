@@ -620,7 +620,7 @@ body:not(.riding) footer,body:not(.riding) #viewSeg,body:not(.riding) #btnPip{di
 #grpDiff{display:none!important}
 #biasLbl{display:inline-block;min-width:170px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--tx)}
 #controls{flex-wrap:nowrap!important;white-space:nowrap}#controls>*{flex:0 0 auto}
-@media (max-width:760px){#controls button{padding:6px 10px!important;font-size:12px!important}#biasLbl{min-width:0;font-size:12px}#controls #btnSkip{font-size:0!important}#controls #btnSkip::after{content:"Überspringen";font-size:12px}#controls .grp{padding:0 2px;gap:4px}#biasLbl .bl{display:none}}
+@media (max-width:760px){#controls button{padding:6px 10px!important;font-size:12px!important}#biasLbl{min-width:0;font-size:12px}#stage #controls{left:8px!important;right:8px!important;max-width:none!important;transform:none!important;justify-content:center;flex-wrap:nowrap!important}#controls button.cico{width:36px;height:36px;padding:0!important}#controls .grp{padding:0 2px;gap:4px}#biasLbl .bl{display:none}}
 #stage .hud,#stage #wbox{zoom:var(--hz,1)}
 .hudSize{display:flex;gap:4px}.hudSize button{min-width:40px;font-family:var(--numfont)}
 #placeBox .pv{font-size:20px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}#placeBox .gsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
@@ -1406,7 +1406,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div id="v3d" class="mono"><div id="v3Map" style="position:absolute;inset:0"></div><div id="v3Msg">3D-Ansicht wird geladen …</div><div id="v3Attr" title="Satellitenbilder © Esri, Maxar, Earthstar Geographics · Höhendaten © Mapzen/AWS">© Esri · Maxar · AWS</div></div>
   <div id="mapTools">
     <div id="viewPick"></div><button id="btnView" class="ico" title="Ansicht: anordnen, was groß ist und was daneben" aria-label="Ansicht"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M12 4.5v15"/></svg></button>
-    <button id="btnShot" class="ico" title="Screenshot: ganzer Bildschirm mit Werten, 3D und Street View – unterwegs automatisch an schönen Stellen" aria-label="Screenshot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button id="btnShot" class="ico" title="Screenshot mit allen Werten, 3D und Street View – unterwegs nimmt Kurbeln auch automatisch an schönen Stellen Bilder auf" aria-label="Screenshot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button id="btn3D" class="ico" title="3D-Satellitenflug ein/aus" aria-label="3D"><b class="t3d">3D</b></button>
     <button id="btnSV" class="ico" title="Street View ein/aus" aria-label="Street View"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button id="btnFollow" class="ico" style="display:none" title="Karte wieder mitfahren lassen" aria-label="Karte folgen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.6</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.7</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2676,13 +2676,12 @@ function woFoot() { // Workout-Name unten im Workout-Feld, wie die Streckeninfo
 function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
   shots.list = []; shots.manual = []; shots.lastD = -1e9; shots.busy = false;
-  if (settings.shotAuto && !cap.stream) capStart(); // Klick auf Start erlaubt die Abfrage
   try { profInfo(); } catch (e) {}
   try { layoutForRoute(); } catch (e) {}
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
   if (!trainer) { toast('Noch kein Trainer verbunden – bitte oben unter „Connections“ den Trainer verbinden (oder die Demo starten).', 6000); setTimeout(() => { connDD.classList.add('open'); $('#btnConn').setAttribute('aria-expanded', true); updConnServices(); }, 0); return; }
   readSetup();
-  Object.assign(ride, { state: 'running', started: false, elapsed: 0, distance: 0, v: 0, heading: 0, samples: [], lastSec: -1, bias: dayBias(), wSkip: 0, lastSent: {}, ivAcc: null, lastIv: null, ivDone: {}, ivTail: null, ivComp: 0, startTs: Date.now(), route, workout: workoutById(settings.workoutId), woDone: false, finished: false, textIdx: 0, poiIdx: 0, lap: 0, lastSave: 0, beeped: -1, tgt: [] });
+  Object.assign(ride, { state: 'running', started: false, elapsed: 0, distance: 0, v: 0, heading: 0, samples: [], lastSec: -1, bias: dayBias(), wSkip: 0, lastSent: {}, ivAcc: null, lastIv: null, ivDone: {}, ivTail: null, ivComp: 0, segAcc: null, lastSeg: null, startTs: Date.now(), route, workout: workoutById(settings.workoutId), woDone: false, finished: false, textIdx: 0, poiIdx: 0, lap: 0, lastSave: 0, beeped: -1, tgt: [] });
   stopArmed = 0;
   $('#setup').style.display = 'none'; $('#controls').style.display = 'flex';
   pauseBtn(false);
@@ -2709,7 +2708,7 @@ function woEnd() {
 // weiterfahren: neues Workout bzw. fester Wattwert, Zeit im Workout beginnt wieder bei 0, Name wird angehängt
 function woContinue(wo) {
   ride.woPrev = [ride.woPrev, ride.workout && !ride.workout.manual ? ride.workout.name : null].filter(Boolean).join(' + ') || null;
-  ride.workout = wo; ride.woDone = false; ride.wSkip = -ride.elapsed; ride.ivAcc = null; ride.lastIv = null; ride.ivDone = {}; ride.beeped = -1; ride.textIdx = 0;
+  ride.workout = wo; ride.woDone = false; ride.wSkip = -ride.elapsed; ride.ivAcc = null; ride.lastIv = null; ride.ivDone = {}; ride.segAcc = null; ride.lastSeg = null; ride.beeped = -1; ride.textIdx = 0;
   $('#woEndDlg').style.display = 'none'; controlTrainer(true); if (ride.state === 'paused') pauseRide(); try { renderUpList(wo, 0); } catch (e) {}
 }
 $('#woEndWatt').onclick = () => { settings.manualW = clamp(+$('#woEndW').value || 150, 50, 1000); saveSettings(); woContinue(workoutById('manual')); toast('Weiter mit festen ' + settings.manualW + ' W – mit +/− anpassbar.', 4000); };
@@ -2724,7 +2723,7 @@ function stopRide() {
   if (live.pmK) saveSettings(); // gelernten PowerMatch-Faktor merken
   if (ride.state !== 'running' && ride.state !== 'paused') return;
   if (ride.samples.length > 10 && !confirmStop()) return;
-  ride.state = 'done'; capStop();
+  ride.state = 'done';
   $('#controls').style.display = 'none';
   releaseWake();
   const rd = rideRecord();
@@ -2829,6 +2828,9 @@ function tick() {
       else {
         const tx = wo.texts || []; while (ride.textIdx < tx.length && tx[ride.textIdx].t <= t) { if (tx[ride.textIdx].t > t - 3) toast(tx[ride.textIdx].msg, 5000); ride.textIdx++; }
         const sa = segAt(wo, t);
+        if (sa) { const A = ride.segAcc; /* Ø je Abschnitt (auch Aufwärmen, Pausen) für den Kasten links */
+          if (!A || A.i !== sa.i) { if (A && A.n > 3) ride.lastSeg = { avg: A.p / A.n, tgt: A.g / A.n, dur: A.n }; ride.segAcc = { i: sa.i, p: 0, g: 0, n: 0 }; }
+          const tq = currentTarget() || 0; ride.segAcc.p += live.power * dt; ride.segAcc.g += tq * dt; ride.segAcc.n += dt; }
         { const IV = woIntervals(wo), ix = IV.findIndex(iv => t >= iv.start && t < iv.end), tg = currentTarget(); // Ø je Intervall
           if (ix >= 0) { if (ride.ivAcc?.ix !== ix) ride.ivAcc = { ix, p: 0, g: 0, n: 0, tail: 0 }; ride.ivAcc.p += live.power * dt; ride.ivAcc.g += (tg || 0) * dt; ride.ivAcc.n += dt; if (IV[ix].end - t <= 4) ride.ivAcc.tail += ((tg || 0) - live.power) * dt; }
           else if (ride.ivAcc && ride.ivAcc.n > 0) { const a = ride.ivAcc; ride.lastIv = { ix: a.ix, avg: a.p / a.n, tgt: a.g / a.n }; if (a.n > 15) ride.ivTail = Math.max(0, ride.ivTail == null ? a.tail : .6 * ride.ivTail + .4 * a.tail); /* gelernt: wie viel am Intervall-Ende fehlt */ (ride.ivDone ||= {})[a.ix] = ride.lastIv; ride.ivAcc = null; } }
@@ -3009,7 +3011,7 @@ function updateHUD() {
   const nx = wo.segs[sa.i + 1];
   if (nx) { const w0 = segWatts(nx, 0, settings.ftp), w1 = segWatts(nx, 1, settings.ftp); const f = x => Math.round(x * (1 + ride.bias / 100)); $('#wNext').textContent = 'Danach: ' + fmtT(nx.dur) + ' @ ' + (w0 == null ? 'frei' : (Math.round(w0) === Math.round(w1) ? f(w0) : f(w0) + '→' + f(w1)) + ' W'); }
   else $('#wNext').textContent = 'Letztes Intervall';
-  $('#wBias').textContent = [ride.bias ? 'Intensität ' + (ride.bias > 0 ? '+' : ride.bias < 0 ? '−' : '±') + Math.abs(ride.bias) + ' %' : ''].filter(Boolean).join(' · ');
+  $('#wBias').textContent = ''; /* Intensität steht nur unten in der Steuerleiste */
 }
 // ---------- Spalte „Was kommt“: anstehende Abschnitte (Vorschau-Varianten ?liste=a|b|c) ----------
 const UPL = new URLSearchParams(location.search).get('liste') || settings.upList || 'd'; // Standard seit 6.9: Zeilen im Look von C mit allen Abschnitten (Watt · Dauer)
@@ -3027,8 +3029,8 @@ function renderUpList(wo, t) {
     const IV = woIntervals(wo), setOf = x => { const iv = IV.find(v => x.start < v.end); return iv && x.end > (IV.find(v => v.set === iv.set)?.start ?? 1e9) - 0.1 ? iv.set : -1; };
     const nR = settings.upRows || 6, L = ride.lastIv;
     let html = `<div class="upHead"><h4>Als Nächstes</h4><small>noch ${fmtT(woTotal(wo) - t)}</small><button data-up="-1" title="Weniger Zeilen">−</button><button data-up="1" title="Mehr Zeilen">+</button></div>`, lastSet = null;
-    if (IV.length) { const nDone = IV.filter(v => t >= v.end).length, dv = L && L.tgt ? Math.round(L.avg - L.tgt) : null; // Kasten „Letztes Intervall“: Ø, Ziel, geschafft
-      html += `<div class="upLast"><div><small>Letztes Ø</small><b>${L ? Math.round(L.avg) : '–'}<i> W</i></b>${dv != null ? `<em>${dv > 0 ? '+' : dv < 0 ? '−' : '±'}${Math.abs(dv)} W</em>` : ''}</div><div><small>Ziel</small><b>${L && L.tgt ? Math.round(L.tgt) : '–'}<i> W</i></b></div><div><small>Geschafft</small><b>${nDone}<i> / ${IV.length}</i></b></div></div>`; }
+    if (true) { const Ls = ride.lastSeg, nDone = IV.filter(v => t >= v.end).length, dv = Ls && Ls.tgt ? Math.round(Ls.avg - Ls.tgt) : null; // Kasten „Letztes Intervall“: Ø, Ziel, geschafft
+      html += `<div class="upLast"><div><small>Letztes Ø</small><b>${Ls ? Math.round(Ls.avg) : '–'}<i> W</i></b>${dv != null ? `<em>${dv > 0 ? '+' : dv < 0 ? '−' : '±'}${Math.abs(dv)} W · ${fmtT(Ls.dur)}</em>` : ''}</div><div><small>Ziel</small><b>${Ls && Ls.tgt ? Math.round(Ls.tgt) : '–'}<i> W</i></b></div>${IV.length ? `<div><small>Geschafft</small><b>${nDone}<i> / ${IV.length}</i></b></div>` : ''}</div>`; }
     segs.slice(ci, ci + nR).forEach((x, k) => {
       const st = IV.nSets > 1 ? setOf(x) : -1;
       if (st >= 0 && st !== lastSet) { html += `<div class="upSet">Serie ${st + 1} / ${IV.nSets}</div>`; lastSet = st; } else if (st < 0) lastSet = -1;
@@ -3418,53 +3420,84 @@ async function mlUpdate() {
     if (best.id !== ml.lastId) { ml.lastId = best.id; await ml.viewer.moveTo(best.id).catch(() => {}); }
   } catch (e) { mlMsg('Mapillary: ' + (e.message || e)); } finally { ml.busy = false; }
 }
-// ---------- Bilder von unterwegs: echte Screenshots (Tab-Aufnahme, Chrome fragt einmal je Fahrt) ----------
+// ---------- Bilder von unterwegs: Kurbeln zeichnet den Bildschirm selbst nach (3D, Street View/Mapillary, Karte, alle Werte) – ohne Bildschirm-Teilen ----------
 const shots = { list: [], manual: [], lastD: -1e9, busy: false };
-const cap = { stream: null, video: null };
-async function capStart(quiet) {
-  if (cap.stream) return true;
-  if (!navigator.mediaDevices?.getDisplayMedia) { toast('Screenshots gehen in diesem Browser nicht – bitte Chrome nutzen.'); return false; }
-  try {
-    const st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser', frameRate: 5 }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include', surfaceSwitching: 'exclude', systemAudio: 'exclude' });
-    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st; await v.play();
-    st.getVideoTracks()[0].addEventListener('ended', capStop);
-    cap.stream = st; cap.video = v; settings.shotAuto = true; saveSettings(); $('#btnShot')?.classList.add('on');
-    if (!quiet) toast('Screenshots an – an schönen Stellen nimmt Kurbeln automatisch Bilder auf, am Ende zum Laden in der Zusammenfassung.', 5000);
-    return true;
-  } catch (e) { settings.shotAuto = false; saveSettings(); toast('Ohne Freigabe keine Screenshots. Über den Kamera-Knopf rechts kannst du sie jederzeit einschalten.', 5000); return false; }
+async function snapImg(url) { try { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) return null; return await createImageBitmap(await r.blob()); } catch (e) { return null; } }
+function snap3d() { // 3D-Bild im render-Ereignis lesen (danach ist der WebGL-Puffer leer)
+  const m = v3.map; if (!(v3.on && m && v3.ready)) return Promise.resolve(null);
+  return new Promise(res => { const to = setTimeout(() => res(null), 1500);
+    m.once('render', () => { clearTimeout(to); try { const src = m.getCanvas(), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); if ($('#v3d')?.classList.contains('mono')) g.filter = 'url(#k3d)'; g.drawImage(src, 0, 0); res(c); } catch (e) { res(null); } });
+    m.triggerRepaint(); });
 }
-function capStop() { cap.stream?.getTracks().forEach(t => t.stop()); cap.stream = null; cap.video = null; $('#btnShot')?.classList.remove('on'); }
-function capFrame() { const v = cap.video; if (!v || !v.videoWidth) return null; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c.toDataURL('image/jpeg', .9); }
+async function snapSv(w, h) { if (!sv.lastPano || !settings.gKey) return null; const k = Math.min(640 / w, 640 / h, 1);
+  return snapImg(`https://maps.googleapis.com/maps/api/streetview?size=${Math.round(w * k)}x${Math.round(h * k)}&scale=2&pano=${encodeURIComponent(sv.lastPano)}&heading=${Math.round(sv.head || 0)}&pitch=-2&fov=90&key=${encodeURIComponent(settings.gKey)}`); }
+async function snapMl() { if (!ml.lastId || !settings.mlKey) return null; try { const r = await fetch(`https://graph.mapillary.com/${ml.lastId}?fields=thumb_2048_url&access_token=${encodeURIComponent(settings.mlKey)}`); const u = (await r.json()).thumb_2048_url; return u ? snapImg(u) : null; } catch (e) { return null; } }
+function snapCover(g, img, x, y, w, h) { const iw = img.width, ih = img.height, sc = Math.max(w / iw, h / ih), sw = w / sc, sh = h / sc; g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); }
+function snapRoute(g, x, y, w, h) { // 2D-Karte: Strecke um den Fahrer, Fahrtrichtung oben
+  g.fillStyle = cssv('--s0') || '#0c0c0d'; g.fillRect(x, y, w, h); if (!route.lat) return;
+  const d = routeD(route, ride.distance), [la, lo] = latLonAt(route, d), a = latLonAt(route, Math.min(route.len, d + 60)), b = latLonAt(route, Math.max(0, d - 60));
+  const brg = (routeDir(route, ride.distance) > 0 ? bearingDeg(la, lo, a[0], a[1]) : bearingDeg(la, lo, b[0], b[1])) * Math.PI / 180, mpp = 2500 / Math.max(w, h), cl = Math.cos(la * Math.PI / 180);
+  const P = i => { const ex = (route.lon[i] - lo) * 111320 * cl, ny = (route.lat[i] - la) * 110540, rx = ex * Math.cos(brg) - ny * Math.sin(brg), ry = ex * Math.sin(brg) + ny * Math.cos(brg); return [x + w / 2 + rx / mpp, y + h * .62 - ry / mpp]; };
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.lineJoin = g.lineCap = 'round';
+  g.strokeStyle = cssv('--acc'); g.globalAlpha = .85; g.lineWidth = Math.max(4, w / 160); g.beginPath(); route.lat.forEach((_, i) => { const [px, py] = P(i); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = cssv('--tx'); g.beginPath(); g.arc(x + w / 2, y + h * .62, Math.max(7, w / 90), 0, TAU); g.fill(); g.restore();
+}
+const SNAP_SKIP = '#mapBox,#v3d,#sv,#ml,#mapTools,#toast,#tour,#splitBar,svg,script,.leaflet-control-container,#v3Attr,#controls,#btnPip,#btnFull,#viewSeg';
+function snapDom(g, el, k, z = 1, op = 1) { // Elemente mit Hintergrund, Rahmen, Text und Canvas so zeichnen, wie sie gerade auf dem Bildschirm stehen
+  if (!(el instanceof Element) || el.matches(SNAP_SKIP)) return;
+  const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+  z *= parseFloat(cs.zoom) || 1; op *= +cs.opacity; if (op < .02) return;
+  const r = el.getBoundingClientRect(); if (!r.width && !r.height && cs.display !== 'contents') return;
+  const alpha = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 0; const v = m[1].split(/[ ,/]+/).filter(Boolean); return v.length > 3 ? parseFloat(v[3]) : 1; };
+  g.globalAlpha = op;
+  const rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, r.height / 2 / z) * z * k;
+  if (alpha(cs.backgroundColor) > 0) { g.fillStyle = cs.backgroundColor; g.beginPath(); g.roundRect(r.left * k, r.top * k, r.width * k, r.height * k, rad); g.fill(); }
+  const bw = parseFloat(cs.borderTopWidth) || 0; if (bw > 0 && cs.borderTopStyle !== 'none' && alpha(cs.borderTopColor) > 0) { g.strokeStyle = cs.borderTopColor; g.lineWidth = bw * z * k; g.beginPath(); g.roundRect(r.left * k + .5, r.top * k + .5, r.width * k - 1, r.height * k - 1, rad); g.stroke(); }
+  const ow = parseFloat(cs.outlineWidth) || 0; if (ow > 0 && cs.outlineStyle !== 'none' && alpha(cs.outlineColor) > 0) { g.strokeStyle = cs.outlineColor; g.lineWidth = ow * z * k; g.beginPath(); g.roundRect(r.left * k, r.top * k, r.width * k, r.height * k, rad); g.stroke(); }
+  const pb = getComputedStyle(el, '::before'); /* z. B. Zonen-Strich links an den Intervall-Zeilen */
+  if (pb.content !== 'none' && pb.position === 'absolute' && alpha(pb.backgroundColor) > 0) { const px = v => parseFloat(v) || 0, pw = px(pb.width), ph = pb.height.endsWith('px') ? px(pb.height) : r.height / z - px(pb.top) - px(pb.bottom);
+    g.save(); g.beginPath(); g.roundRect(r.left * k, r.top * k, r.width * k, r.height * k, rad); g.clip(); g.fillStyle = pb.backgroundColor; g.fillRect((r.left + px(pb.left) * z) * k, (r.top + px(pb.top) * z) * k, pw * z * k, ph * z * k); g.restore(); }
+  if (el.tagName === 'CANVAS') { try { g.drawImage(el, r.left * k, r.top * k, r.width * k, r.height * k); } catch (e) {} g.globalAlpha = 1; return; }
+  for (const n of el.childNodes) {
+    if (n.nodeType === 3) { let txt = n.textContent.replace(/\s+/g, ' '); if (!txt.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n); const rr = rg.getBoundingClientRect(); if (!rr.width) continue;
+      if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+      g.globalAlpha = op; g.fillStyle = cs.color; g.textBaseline = 'middle'; g.textAlign = 'left';
+      g.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * z * k}px ${cs.fontFamily}`;
+      try { g.fontStretch = parseFloat(cs.fontStretch) < 95 ? 'semi-condensed' : 'normal'; g.letterSpacing = (parseFloat(cs.letterSpacing) || 0) * z * k + 'px'; } catch (e) {}
+      g.fillText(txt.trim(), rr.left * k + (txt.startsWith(' ') ? g.measureText(' ').width : 0), (rr.top + rr.height / 2) * k, rr.width * k + 2);
+    } else snapDom(g, n, k, z, op);
+  }
+  g.globalAlpha = 1;
+}
+async function snapScreen() { // gibt JPEG als Data-URL zurück
+  const W = innerWidth, H = innerHeight, k = Math.min(2, 2560 / W), c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const g = c.getContext('2d'); g.fillStyle = cssv('--s0') || '#0c0c0d'; g.fillRect(0, 0, c.width, c.height);
+  const vis = sel => { const e = $(sel); if (!e || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 20 ? r : null; };
+  const panes = [['#mapBox', null], ['#v3d', snap3d], ['#sv', () => { const r = vis('#sv'); return r ? snapSv(r.width, r.height) : null; }], ['#ml', snapMl]];
+  for (const [sel, fn] of panes) { const r = vis(sel); if (!r) continue; const x = r.left * k, y = r.top * k, w = r.width * k, h = r.height * k;
+    if (sel === '#mapBox') { if (!$('#stage').classList.contains('no2d')) snapRoute(g, x, y, w, h); continue; }
+    const img = await fn(); if (img) snapCover(g, img, x, y, w, h); else { g.fillStyle = cssv('--s1'); g.fillRect(x, y, w, h); } }
+  for (const sel of ['header', '#stage', 'footer']) { const e = $(sel); if (e) snapDom(g, e, k); }
+  return c.toDataURL('image/jpeg', .9);
+}
 function shotMeta(score) { const rd = routeD(route, ride.distance); return { score, km: (rd / 1000).toFixed(1).replace('.', ','), alt: Math.round(eleAt(route, rd)), img: null }; }
 $('#btnShot').onclick = async () => {
-  const first = !cap.stream; if (first && !(await capStart(true))) return;
-  setTimeout(() => { const m = shotMeta(9); m.img = capFrame(); if (!m.img) return; shots.manual.push(m); if (shots.manual.length > 6) shots.manual.shift(); toast(first ? 'Screenshot gemerkt – ab jetzt nimmt Kurbeln auch automatisch an schönen Stellen Bilder auf.' : 'Screenshot gemerkt (' + shots.manual.length + ')', first ? 4000 : 1500); }, 600);
+  if (shots.busy) return; shots.busy = true;
+  try { const m = shotMeta(9); m.img = await snapScreen(); shots.manual.push(m); if (shots.manual.length > 6) shots.manual.shift(); toast('Screenshot gemerkt (' + shots.manual.length + ') – am Ende in der Zusammenfassung', 2000); }
+  catch (e) { toast('Screenshot ging nicht: ' + (e.message || e)); } finally { shots.busy = false; }
 };
 function shotScore(d) { // hoch gelegen + Gipfel = schöne Aussicht
   const rd = routeD(route, d), E = route.ele || [], lo = E.reduce((m, v) => v < m ? v : m, 1e9), hi = E.reduce((m, v) => v > m ? v : m, -1e9), e = eleAt(route, rd), q = hi - lo > 30 ? (e - lo) / (hi - lo) : .5;
-  const tail = route.loop ? 0 : Math.abs(rd - route.len) < 400 ? .5 : 0; // Anstiege enden am Gipfel
+  const tail = route.loop ? 0 : Math.abs(rd - route.len) < 400 ? .5 : 0; /* Anstiege enden am Gipfel */
   return q + tail + Math.random() * .15;
 }
-function shotCheck() {
-  if (shots.busy || !route.lat || ride.state !== 'running') return;
-  const gap = clamp(route.len / 10, 600, 3000), d = ride.distance; if (d - shots.lastD < gap) return;
-  const has3d = v3.on && v3.map && v3.ready && !$('#v3Msg')?.textContent, hasSv = settings.viewSide === 'sv' || settings.viewMain === 'sv' ? !!sv.lastPano : false, hasMl = ml.on && ml.lastId;
-  if (cap.stream) { if ($('#toast').classList.contains('show') || d < 300) return; shots.lastD = d; /* nicht mit Meldung im Bild, nicht direkt am Start */ const m = shotMeta(shotScore(d)); m.img = capFrame(); if (m.img) { shots.list.push(m); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); } return; }
-  if (!has3d) return; // ohne Freigabe: nur das 3D-Bild
-  shots.lastD = d; const sc = shotScore(d), km = (routeD(route, d) / 1000).toFixed(1).replace('.', ','), alt = Math.round(eleAt(route, routeD(route, d)));
-  const meta = { score: sc, km, alt, sv: hasSv ? { pano: sv.lastPano, head: Math.round(sv.head || 0) } : null, ml: hasMl ? ml.lastId : null, img: null };
-  const keep = () => { shots.list.push(meta); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); };
-  if (!has3d) return keep();
-  shots.busy = true; const m = v3.map, mono = $('#v3d')?.classList.contains('mono');
-  m.once('render', () => {
-    try { const src = m.getCanvas(), W = 1600, H = Math.round(W * src.height / src.width), c = document.createElement('canvas'); c.width = W; c.height = H;
-      const g = c.getContext('2d'); if (mono) g.filter = 'url(#k3d)'; g.drawImage(src, 0, 0, W, H); g.filter = 'none';
-      const gr = g.createLinearGradient(0, H - 150, 0, H); gr.addColorStop(0, 'rgba(12,12,13,0)'); gr.addColorStop(1, 'rgba(12,12,13,.75)'); g.fillStyle = gr; g.fillRect(0, H - 150, W, 150);
-      g.fillStyle = cssv('--acc'); g.font = '500 30px ' + cssv('--logofont'); g.fillText('kurbeln', 40, H - 40);
-      g.fillStyle = cssv('--tx'); g.font = '600 30px ' + cssv('--uifont'); g.textAlign = 'right'; g.fillText(shortName(route.name) + ' · ' + alt + ' m', W - 40, H - 40);
-      meta.img = c.toDataURL('image/jpeg', .9); keep(); } catch (e) {} finally { shots.busy = false; }
-  });
-  m.triggerRepaint();
+async function shotCheck() { // automatisch an schönen Stellen
+  if (shots.busy || !route.lat || ride.state !== 'running' || document.hidden) return;
+  const gap = clamp(route.len / 10, 600, 3000), d = ride.distance; if (d - shots.lastD < gap || d < 300) return;
+  shots.lastD = d; shots.busy = true;
+  try { const m = shotMeta(shotScore(d)); m.img = await snapScreen(); shots.list.push(m); shots.list.sort((a, b) => b.score - a.score); shots.list.length = Math.min(shots.list.length, 4); }
+  catch (e) {} finally { shots.busy = false; }
 }
 async function shotSave(url, name) { // erst direkt herunterladen, sonst in neuem Tab öffnen (dort Rechtsklick → Speichern)
   try { const b = url.startsWith('data:') ? await (await fetch(url)).blob() : await (await fetch(url, { mode: 'cors' })).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -5657,37 +5690,60 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 <script>
 // ---------- Einführung beim ersten Besuch ----------
-const TOUR = [
-  { t: 'Willkommen bei Kurbeln', p: 'Indoor-Training auf echten Strecken – mit Workouts, Trainingsplan und deinem Smart-Trainer. In einer Minute weißt du, wo alles ist.' },
-  { el: '#btnConn', t: 'Geräte verbinden', p: 'Hier verbindest du Smart-Trainer, Powermeter und Pulsgurt per Bluetooth. Ohne Gerät probierst du alles im Demo-Modus aus.' },
-  { el: '#setup .sec', t: 'Strecke wählen', p: 'Im Menü suchst du dir eine Strecke aus: Touren rund um Karlsruhe, Klassiker wie Paris–Roubaix oder eine eigene GPX-Datei.' },
-  { el: '#catRow', t: 'Workout wählen', p: 'Optional: Ein Workout gibt die Watt vor (ERG-Modus). Ohne Workout folgt der Widerstand einfach der Strecke.' },
-  { el: '#btnStart', t: 'Los geht’s', p: 'Mit „Start“ bist du bereit – die Zeit läuft erst, wenn du in die Pedale trittst. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität.' },
-  { el: '#btnDash', t: 'Fortschritt im Blick', p: 'Im Dashboard siehst du Form, FTP und Wochen. Nach jeder Fahrt kannst du sie zu Strava hochladen oder für Garmin speichern.' },
+const TOUR = [ // win: welches Fenster dafür offen ist (setup/dash/plan/hist/none), el: was markiert wird (wird in die Mitte gescrollt)
+  { win: 'none', t: 'Willkommen bei Kurbeln', p: 'Indoor-Training auf echten Strecken – mit Workouts, Trainingsplänen, Coach und deinem Smart-Trainer. In zwei Minuten zeigen wir dir, wo alles ist.' },
+  { win: 'none', el: '#btnConn', t: 'Geräte verbinden', p: 'Unter „Connections“ verbindest du Smart-Trainer, Powermeter und Pulsgurt per Bluetooth – außerdem Strava und Street View. Ohne Gerät probierst du alles im Demo-Modus aus.' },
+  { win: 'setup', el: '#btnSetup', t: 'Das Menü „Kurbeln“', p: 'Hier stellst du jede Fahrt zusammen: Strecke, Workout und deine Werte. Das Menü öffnet sich auch nach jeder Fahrt wieder.' },
+  { win: 'setup', el: '#rtTabs', t: 'Strecke wählen', p: 'Die Reiter sortieren die Strecken: Karlsruhe, Tübingen, Schwarzwald, Mallorca, Alpen, Klassiker und die Welt. Unter „Eigene“ lädst du GPX-Dateien oder holst Touren aus Strava.' },
+  { win: 'setup', el: '#catRow', t: 'Workout wählen', p: 'Ein Workout gibt die Watt vor (ERG-Modus), ohne Workout folgt der Widerstand der Strecke. „Details“ zeigt den Ablauf, eine Kopie kannst du selbst bearbeiten.' },
+  { win: 'setup', el: '#iFtp', t: 'Deine Werte', p: 'FTP und Gewicht stimmen alle Workouts, Watt/kg und Tempo auf dich ab. FTP unbekannt? Fahr einmal den Rampentest.' },
+  { win: 'setup', el: '#btnStart', t: 'Los geht’s', p: 'Mit „Start“ bist du bereit – die Zeit läuft erst, wenn du in die Pedale trittst.' },
+  { win: 'dash', el: '#dCoach', t: 'Dashboard: Heute empfohlen', p: 'Der Coach schaut auf deine letzten Fahrten, deine Form und deinen Plan und schlägt 2–3 passende Einheiten vor. „Auswählen“ übernimmt sie direkt.' },
+  { win: 'dash', el: '#dGoal', t: 'Wochenziel & Kalender', p: 'Setz dir Stunden pro Woche als Ziel. Im Kalender siehst du jede Fahrt – ein Klick öffnet die Zusammenfassung.' },
+  { win: 'dash', el: '#dPmc', t: 'Form & Belastung', p: 'Fitness (lange Belastung), Ermüdung (kurze Belastung) und daraus deine Form. Darunter: Stunden pro Woche, Leistungskurve, Zonen und VO2max-Entwicklung.' },
+  { win: 'plan', el: '#planDlg .card', t: 'Trainingsplan', p: 'Fertige Pläne für Grundlage, FTP, VO2max oder ein Rennziel. Jeder Plan zeigt vorher alle Wochen – gestartet, schlägt er dir jeden Tag die richtige Einheit vor.' },
+  { win: 'hist', el: '#histList', t: 'Meine Fahrten', p: 'Alle Fahrten bleiben hier gespeichert – mit Zusammenfassung, Strava-Upload und Dateien für Garmin. Weiter unten: Backup und automatisches Backup in einen Ordner.' },
+  { win: 'none', t: 'Während der Fahrt', p: 'Oben in der Mitte stehen Ziel, Watt und Restzeit, links die nächsten Intervalle mit deinem letzten Schnitt. Rechts schaltest du 3D, Street View und Karte um, die Kamera macht Bilder für Strava. Leertaste = Pause, ↑/↓ = Intensität.' },
+  { win: 'none', t: 'Viel Spaß!', p: 'Die Einführung findest du jederzeit wieder im Menü „Kurbeln“ unter „Einführung“.' },
 ];
+function tourWin(w) { // passendes Fenster öffnen, die anderen schließen
+  const ids = { setup: '#setup', dash: '#dashDlg', plan: '#planDlg', hist: '#history' };
+  for (const k in ids) if (k !== w) { const e = $(ids[k]); if (e) e.style.display = 'none'; }
+  if (w === 'setup') $('#setup').style.display = 'flex';
+  if (w === 'dash' && $('#dashDlg').style.display !== 'flex') openDash();
+  if (w === 'plan' && $('#planDlg').style.display !== 'flex') openPlan('list');
+  if (w === 'hist' && $('#history').style.display !== 'flex') openHistory();
+}
 function startTour() {
   if (document.getElementById('tour')) return;
-  if (ride.state !== 'running' && ride.state !== 'paused') $('#setup').style.display = 'flex';
+  if (ride.state === 'running' || ride.state === 'paused') return toast('Die Einführung gibt es außerhalb der Fahrt.');
   const o = document.createElement('div'); o.id = 'tour';
   o.innerHTML = '<div class="ring none"></div><div class="tcard" role="dialog" aria-live="polite"></div>';
   document.body.appendChild(o);
-  const ring = o.querySelector('.ring'), card = o.querySelector('.tcard'); let i = 0;
-  const end = () => { o.remove(); window.removeEventListener('resize', show); LS.set('kurbel.tour', 1); };
-  function show() {
+  const ring = o.querySelector('.ring'), card = o.querySelector('.tcard'); let i = 0, tok = 0;
+  const end = () => { o.remove(); window.removeEventListener('resize', place); document.removeEventListener('scroll', onScr, true); LS.set('kurbel.tour', 1); tourWin('setup'); };
+  function place() {
     const s = TOUR[i], t = s.el && document.querySelector(s.el), r = t && t.offsetParent !== null ? t.getBoundingClientRect() : null;
-    if (r && r.width) { t.scrollIntoView({ block: 'nearest' }); const q = t.getBoundingClientRect(); Object.assign(ring.style, { left: q.left - 6 + 'px', top: q.top - 6 + 'px', width: q.width + 12 + 'px', height: q.height + 12 + 'px' }); ring.classList.remove('none'); }
-    else ring.classList.add('none');
+    const W = innerWidth, H = innerHeight;
+    if (r && r.width) { const q = { left: Math.max(4, r.left), top: Math.max(4, r.top), right: Math.min(W - 4, r.right), bottom: Math.min(H - 4, r.bottom) };
+      Object.assign(ring.style, { left: q.left - 6 + 'px', top: q.top - 6 + 'px', width: q.right - q.left + 12 + 'px', height: q.bottom - q.top + 12 + 'px' }); ring.classList.remove('none');
+      const cw = card.offsetWidth, ch = card.offsetHeight;
+      const x = Math.min(Math.max(12, (q.left + q.right) / 2 - cw / 2), W - cw - 12), y = q.bottom + 16 + ch < H ? q.bottom + 16 : q.top - 16 - ch > 0 ? q.top - 16 - ch : H - ch - 12;
+      Object.assign(card.style, { left: x + 'px', top: y + 'px' }); }
+    else { ring.classList.add('none'); Object.assign(card.style, { left: (W - card.offsetWidth) / 2 + 'px', top: (H - card.offsetHeight) / 2 + 'px' }); }
+  }
+  function show() {
+    const s = TOUR[i], my = ++tok;
     card.innerHTML = `<div class="tstep">${i + 1} von ${TOUR.length}</div><h4>${s.t}</h4><p>${s.p}</p><div class="tbtns">${i ? '<button class="tback">Zurück</button>' : '<button class="tskip">Überspringen</button>'}<span class="sp"></span><span class="dots">${TOUR.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button class="tnext">${i === TOUR.length - 1 ? 'Fertig' : 'Weiter'}</button></div>`;
-    const W = innerWidth, H = innerHeight, cw = card.offsetWidth, ch = card.offsetHeight; let x, y;
-    if (r && r.width) { const q = t.getBoundingClientRect(); x = Math.min(Math.max(12, q.left + q.width / 2 - cw / 2), W - cw - 12); y = q.bottom + 16 + ch < H ? q.bottom + 16 : q.top - 16 - ch > 0 ? q.top - 16 - ch : H - ch - 12; }
-    else { x = (W - cw) / 2; y = (H - ch) / 2; }
-    Object.assign(card.style, { left: x + 'px', top: y + 'px' });
     card.querySelector('.tnext').onclick = () => { if (++i >= TOUR.length) end(); else show(); };
     card.querySelector('.tskip')?.addEventListener('click', end);
     card.querySelector('.tback')?.addEventListener('click', () => { i--; show(); });
+    tourWin(s.win); ring.classList.add('none'); place();
+    setTimeout(() => { if (my !== tok) return; const t = s.el && document.querySelector(s.el); if (t && t.offsetParent !== null) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { if (my === tok) place(); }, 450); }, 250); // Fenster öffnet asynchron, dann in die Mitte scrollen
+    card.querySelector('.tnext').focus();
   }
-  window.addEventListener('resize', show); show();
-  card.querySelector('.tnext').focus();
+  let raf = 0; const onScr = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(place); }; /* Markierung folgt beim Scrollen */
+  window.addEventListener('resize', place); document.addEventListener('scroll', onScr, true); show();
 }
 $('#btnTour').onclick = startTour;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('tour')) document.getElementById('tour').remove(), LS.set('kurbel.tour', 1); });

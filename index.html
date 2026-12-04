@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.7</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 9.8</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2190,6 +2190,22 @@ const PROG_WORKOUTS = Object.entries(PROG).flatMap(([k, P]) => P.steps.map((st, 
     desc + (last ? ' Längste Variante – als Nächstes lieber die Intensität etwas anheben.' : ` Klappt alles sauber, nächstes Mal ${nxt}.`), segs);
   w.sub = k; return w;
 }));
+// ---------- VO2max-Mix: verschiedene Kurz-Intervalle in einem Workout (Unterordner „Mix“) ----------
+const MIX_SET = { '30/30': '30s@120 30s@50', '30/15': '30s@120 15s@50', '40/20': '40s@118 20s@50' };
+const MIX = [
+  ['mix_kurz', 'Mix kurz · 30/30 + 30/15', [['30/30', 8], ['30/15', 10]], 'Zum Reinschnuppern: erst 30/30, dann die dichteren 30/15.'],
+  ['mix_3', 'Mix · 30/30 → 30/15 → 40/20', [['30/30', 10], ['30/15', 12], ['40/20', 8]], 'Jede Serie etwas dichter als die vorige – der Puls bleibt oben, der Kopf hat Abwechslung.'],
+  ['mix_rev', 'Mix rückwärts · 40/20 → 30/15 → 30/30', [['40/20', 8], ['30/15', 12], ['30/30', 10]], 'Das Härteste zuerst, solange die Beine frisch sind – am Ende die 30/30 zum Durchhalten.'],
+  ['mix_4', 'Mix lang · 4 Serien', [['30/30', 10], ['30/15', 12], ['40/20', 10], ['30/30', 10]], 'Vier Serien, jede anders – für Fortgeschrittene, gut 25 min hart.'],
+  ['mix_leiter', 'Mix-Leiter · 30/30 → 40/20 → 30/15', [['30/30', 6], ['40/20', 6], ['30/15', 8], ['40/20', 6], ['30/30', 6]], 'Fünf kurze Serien hin und zurück, 3 min Pause dazwischen.'],
+];
+const MIX_WORKOUTS = MIX.map(([id, name, sets, d]) => {
+  const pause = sets.length > 4 ? 3 : 4;
+  const segs = libParse('WU ' + sets.map(([k, n]) => `${n}x[${MIX_SET[k]}] ${pause}m@58`).join(' ') + ' CD'); segs.splice(segs.length - 3, 1);
+  const hard = sets.reduce((a, [k, n]) => a + n * +k.split('/')[0], 0);
+  const w = wk('vo2' + id, 'VO2max', name, d + ' ' + sets.map(([k, n]) => `${n}× ${k}`).join(', ') + ` (je 120 % / 50 %, 40 s @ 118 %), ${pause} min Pause – ${Math.round(hard / 60)} min hart.`, segs);
+  w.sub = 'Mix'; return w;
+});
 const WO_CATS = ['Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'HIT', 'Sprint', 'Erholung', 'Test', ...LIB_CATS];
 const WO_CAT_TIP = { 'Zone 2': 'Grundlage: lange, ruhig – baut Ausdauer und Fettstoffwechsel auf (60–75 % FTP)', 'Tempo & Sweet Spot': 'Zügig, aber gut machbar – viel Trainingseffekt pro Minute (76–93 % FTP)', 'Schwelle': 'Rund um die FTP – hebt deine Dauerleistung (95–105 % FTP)', 'VO2max': 'Harte 2–8-Minuten-Intervalle – hebt die maximale Sauerstoffaufnahme (106–120 % FTP)', 'HIT': 'Kurze, sehr harte Intervalle mit kurzen Pausen (30/30, 40/20, Tabata …)', 'Sprint': 'Maximale Kurzzeit-Leistung – mit langen Pausen', 'Erholung': 'Locker kurbeln, Beine lockern (< 55 % FTP)', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek LIT': 'Aus deiner Bibliothek: lange, lockere Grundlage (LIT)', 'Bibliothek MIT': 'Aus deiner Bibliothek: Fatmax, Sweet Spot, Kraftausdauer (MIT)', 'Bibliothek HIT': 'Aus deiner Bibliothek: Entwicklungsbereich, Intervalle, Laktat-Abbau (HIT, LC, SIT)', 'Bibliothek Rennen': 'Aus deiner Bibliothek: Tests, Wettkampf-Vorbereitung, Ironman-Tempo' };
 const FAV_WORKOUTS = [
@@ -2206,6 +2222,10 @@ const BUILTIN_WORKOUTS = [
   wk('gl60', 'Zone 2', 'Grundlage 60 min', '50 min gleichmäßig @ 68 %', [W(300, .5, .65), W(3000, .68), W(300, .6, .45)]),
   wk('z2_tempo', 'Zone 2', 'Zone 2 mit Tempo-Intervallen · 1,5 h', '4× (15 min @ 68 % + 5 min @ 82 %)', [W(600, .5, .68), ...reps(4, W(900, .68), W(300, .82)), W(300, .6, .45)]),
   wk('z2_prog', 'Zone 2', 'Zone 2 progressiv · 1 h', 'Steigert sich von 62 auf 75 % – am Ende leicht zügig', [W(600, .5, .62), W(1200, .62, .68), W(1200, .68, .75), W(600, .6, .45)]),
+  wk('z2_pyr1', 'Zone 2', 'Z2-Pyramide · 1 Gipfel · 1 h', 'Treppe hoch und wieder runter: 60 → 65 → 70 → 75 % und zurück, je 6 min', [W(600, .5, .6), ...[.6, .65, .7, .75, .7, .65, .6].map(p => W(360, p)), W(300, .6, .45)]),
+  wk('z2_pyr2', 'Zone 2', 'Z2-Pyramide · 2 Gipfel · 1,5 h', 'Zweimal 60 → 65 → 70 → 75 % und zurück, je 5 min', [W(600, .5, .6), ...[0, 1].flatMap(() => [.6, .65, .7, .75, .7, .65].map(p => W(300, p))), ...[.6].map(p => W(900, p)), W(300, .6, .45)]),
+  wk('z2_pyr3', 'Zone 2', 'Z2-Pyramide · 3 Gipfel · 2 h', 'Dreimal 60 → 65 → 70 → 75 % und zurück, je 5 min – lang, aber nie langweilig', [W(600, .5, .6), ...[0, 1, 2].flatMap(() => [.6, .65, .7, .75, .7, .65].map(p => W(300, p))), W(1200, .62), W(300, .6, .45)]),
+  wk('z2_sprints', 'Zone 2', 'Zone 2 mit Sprints · 1,5 h', '75 min Zone 2, alle 10 min ein freier 10-s-Antritt – hält die Beine wach', [W(600, .5, .68), ...reps(7, W(590, .68), W(10, 0, 0, { free: true })), W(590, .68), W(300, .6, .45)]),
   wk('z2_180', 'Zone 2', 'Zone 2 · 3 h', 'Die lange Ausfahrt fürs Wohnzimmer: 165 min @ 68 %', [W(600, .5, .68), W(9900, .68), W(300, .6, .45)]),
   // Tempo & Sweet Spot
   wk('tempo3x15', 'Tempo & Sweet Spot', 'Tempo 3×15 min', '3× 15 min @ 80 %, 5 min Pause', [...WU, W(300, .6), ...reps(3, W(900, .8), W(300, .55)), CD]),
@@ -2213,6 +2233,8 @@ const BUILTIN_WORKOUTS = [
   wk('ss4x12', 'Tempo & Sweet Spot', 'Sweet Spot 4×12 min', '4× 12 min @ 91 %, 4 min Pause', [...WU, W(300, .6), ...reps(4, W(720, .91), W(240, .55)), CD]),
   wk('ss2x20', 'Tempo & Sweet Spot', 'Sweet Spot 2×20 min', '2× 20 min @ 90 %, 6 min Pause', [...WU, W(300, .6), ...reps(2, W(1200, .9), W(360, .55)), CD]),
   wk('ss_prog', 'Tempo & Sweet Spot', 'Sweet Spot progressiv 3×15', '3× 15 min, jeweils von 86 auf 94 % steigend', [...WU, W(300, .6), ...reps(3, W(900, .86, .94), W(300, .55)), CD]),
+  wk('tempo2x30', 'Tempo & Sweet Spot', 'Tempo 2×30 min', '2× 30 min @ 80 %, 5 min locker – lange, ruhige Kraft', [...WU, W(300, .6), W(1800, .8), W(300, .55), W(1800, .8), CD]),
+  wk('k3', 'Tempo & Sweet Spot', 'Kraftausdauer K3 · 5×6 min', '5× 6 min @ 85 % mit niedriger Trittfrequenz (55–60 U/min), sitzend – Kraft wie am Berg', [...WU, W(300, .6), ...reps(5, W(360, .85), W(180, .55)), CD]),
   // Schwelle
   wk('thr3x12', 'Schwelle', 'Schwelle 3×12 min', '3× 12 min @ 100 %, 5 min Pause', [...WU, W(180, .95, .95, { wu: true }), W(240, .55), ...reps(3, W(720, 1), W(300, .55)), CD]),
   wk('thr4x8', 'Schwelle', 'Schwelle 4×8 min', '4× 8 min @ 103 %, 4 min Pause', [...WU, W(180, .95, .95, { wu: true }), W(240, .55), ...reps(4, W(480, 1.03), W(240, .55)), CD]),
@@ -2220,6 +2242,14 @@ const BUILTIN_WORKOUTS = [
   wk('thr1x30', 'Schwelle', 'Schwelle 1×30 min', '30 min am Stück @ 95 %', [...WU, W(180, .95, .95, { wu: true }), W(300, .55), W(1800, .95), CD]),
   wk('ou', 'Schwelle', 'Over-Unders 3×9 min', '3× (3× 2 min @ 95 % / 1 min @ 108 %) – lernt Laktat abzubauen', [...WU, W(300, .6), ...reps(3, reps(3, W(120, .95), W(60, 1.08)), W(300, .55)), CD]),
   // VO2max
+  wk('thr5x6', 'Schwelle', 'Schwelle 5×6 min', '5× 6 min @ 104 %, 3 min Pause – kurz und knackig', [...WU, W(180, .95, .95, { wu: true }), W(240, .55), ...reps(5, W(360, 1.04), W(180, .55)), CD]),
+  wk('thr3x15', 'Schwelle', 'Schwelle 3×15 min', '3× 15 min @ 96 %, 5 min Pause', [...WU, W(180, .95, .95, { wu: true }), W(240, .55), ...reps(3, W(900, .96), W(300, .55)), CD]),
+  wk('thr2x30', 'Schwelle', 'Schwelle 2×30 min', '2× 30 min @ 92–95 % – für lange Anstiege und Zeitfahren', [...WU, W(300, .6), W(1800, .92, .95), W(600, .55), W(1800, .92, .95), CD]),
+  wk('thr_stair', 'Schwelle', 'Schwellen-Treppe 3×(95/100/105)', '3× je 4 min @ 95, 100 und 105 % am Stück, 5 min Pause', [...WU, W(300, .6), ...reps(3, [W(240, .95), W(240, 1), W(240, 1.05)], W(300, .55)), CD]),
+  wk('thr_prog', 'Schwelle', 'Schwelle progressiv 3×10', '3× 10 min, jeweils von 92 auf 105 % steigend', [...WU, W(300, .6), ...reps(3, W(600, .92, 1.05), W(300, .55)), CD]),
+  wk('ou4x10', 'Schwelle', 'Over-Unders 4×10 min', '4× (2 min @ 95 % / 1 min @ 105 %, mit 1 min @ 95 % zum Schluss), 4 min Pause', [...WU, W(300, .6), ...reps(4, [...reps(3, W(120, .95), W(60, 1.05)), W(60, .95)], W(240, .55)), CD]),
+  wk('thr_burst', 'Schwelle', 'Schwelle mit Antritten 3×10', '3× 10 min @ 95 %, alle 2 min 10 s @ 150 % – wie Attacken im Rennen', [...WU, W(300, .6), ...reps(3, reps(5, [W(110, .95), W(10, 1.5)]), W(300, .55)), CD]),
+  wk('microburst', 'Schwelle', 'Microbursts 3×10 min', '3 Serien à 20× 15 s @ 150 % / 15 s @ 50 % – Kraft unter Ermüdung', [...WU, W(300, .6), ...reps(3, reps(20, W(15, 1.5), W(15, .5)), W(300, .55)), CD]),
   wk('vo2', 'VO2max', 'VO2max 5×3 min', '5× 3 min @ 115 %, 3 min Pause', [W(720, .45, .75), W(120, .95, .95, { wu: true }), W(180, .55), ...reps(5, W(180, 1.15), W(180, .5)), CD]),
   wk('vo2_6x2', 'VO2max', 'VO2max 6×2 min', '6× 2 min @ 120 %, 2 min Pause', [...WU, W(120, .95, .95, { wu: true }), W(180, .55), ...reps(6, W(120, 1.2), W(120, .5)), CD]),
   wk('vo2_5x4', 'VO2max', 'VO2max 5×4 min', '5× 4 min @ 112 %, 4 min Pause', [...WU, W(120, .95, .95, { wu: true }), W(180, .55), ...reps(5, W(240, 1.12), W(240, .5)), CD]),
@@ -2241,8 +2271,10 @@ const BUILTIN_WORKOUTS = [
   wk('ramp', 'Test', 'FTP-Rampentest (+20 W/min)', 'Jede Minute +20 W bis nichts mehr geht. FTP ≈ 75 % der besten Minute', [W(300, 100, 150, { abs: true }), ...Array.from({ length: 30 }, (_, i) => W(60, 120 + i * 20, 120 + i * 20, { abs: true }))]),
   wk('ftp20', 'Test', 'FTP-Test 20 min', '20 min so hart wie möglich (ERG aus). FTP ≈ 95 % des 20-min-Schnitts', [...WU, ...reps(3, W(60, 1.1), W(60, .5)), W(300, .55), W(300, 1.05), W(600, .5), W(1200, 0, 0, { free: true }), W(600, .5, .4)]),
   ...PROG_WORKOUTS,
+  ...MIX_WORKOUTS,
   ...LIB_WORKOUTS,
 ].map(w => { w.ramp = w.id === 'ramp'; return w; });
+{ const k = BUILTIN_WORKOUTS.find(w => w.id === 'k3'); let t = 0; k.texts = []; k.segs.forEach(x => { if (x.dur === 360 && x.p0 === .85) k.texts.push({ t, msg: 'Trittfrequenz runter auf 55–60 U/min, sitzen bleiben, Oberkörper ruhig' }); t += x.dur; }); }
 let importedWorkouts = LS.get('kurbel.workouts', []);
 let folderWorkouts = [];
 const allWorkouts = () => BUILTIN_WORKOUTS.concat(importedWorkouts, folderWorkouts);

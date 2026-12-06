@@ -165,7 +165,7 @@ details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 .hasUp #wbox .wsubInfo,.hasUp #wbox .wlast{display:none}
 .upHead{display:flex;align-items:center;gap:6px;margin-bottom:4px}.upHead h4{margin:0;flex:1;white-space:nowrap;letter-spacing:.03em}.upHead small{font-family:var(--numfont);font-size:12px;color:var(--tx2)}.upHead button{padding:0 8px!important;font-size:13px!important;line-height:20px;min-width:0}
 .woEndOpt{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.woEndOpt input{width:90px}.woEndOpt select{min-width:0;width:100%}
-.upLast{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 6px;padding:2px 2px 8px;border-radius:0;background:none;border:0;border-bottom:1px solid var(--ln)}.upLast div{display:flex;flex-direction:column;min-width:0}.upLast small{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}.upLast b{font-family:var(--uifont);font-stretch:88%;font-size:17px;font-weight:500;color:var(--tx2)}.upLast b i{font-style:normal;font-size:11px;color:var(--tx2)}.upLast em{font-style:normal;font-family:var(--uifont);font-size:11px;color:var(--tx2)}
+.upLast{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:0 0 6px;padding:2px 2px 8px;border-radius:0;background:none;border:0;border-bottom:1px solid var(--ln)}.upLast div{display:flex;flex-direction:column;min-width:0}.upLast small{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}.upLast b{font-family:var(--numfont);font-size:15px;font-weight:500;color:var(--tx2)}.upLast b i{font-style:normal;font-size:11px;color:var(--tx2)}.upLast em{font-style:normal;font-family:var(--numfont);font-size:11px;color:var(--tx2)}
 .upRow.up2{grid-template-columns:1fr auto}.upRow.up2.now b,.upRow.up2.now span{color:var(--acc)}
 .upSet{font-family:var(--uifont);font-size:11px;color:var(--tx2);margin:4px 0 0}.upRow.upGrp{grid-template-columns:1fr auto auto}.upRow.upGrp small{font-size:12px;color:var(--tx2)}.upRow.upGrp em{font-style:normal;font-size:12px;color:var(--tx2)}.upRow.upGrp.now small{color:var(--tx2)}
 .upTl{position:relative;height:340px;border-radius:10px;background:var(--s1);overflow:hidden}.upTl .blk2{position:absolute;left:0;border-radius:0 6px 6px 0;background:var(--z);opacity:.9}.upTl .lb{position:absolute;right:8px;font-family:var(--numfont);font-size:12px;color:var(--tx);white-space:nowrap}
@@ -618,7 +618,7 @@ body:not(.riding) footer,body:not(.riding) #viewSeg,body:not(.riding) #btnPip{di
 .pvInfo{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:12px 16px;margin:4px 0 10px;color:var(--tx2);font-size:14px}.pvInfo b{color:var(--tx)}.pvInfo p{margin:6px 0 8px;color:var(--tx)}
 .pvSvg{height:56px}.pvSvg svg{width:100%;height:100%;display:block}
 #grpDiff{display:none!important}
-#biasLbl{display:inline-block;min-width:170px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--tx)}
+#biasLbl{display:inline-flex;align-items:center;gap:6px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:20px;background:var(--hud);backdrop-filter:blur(6px);border:1px solid var(--hudline);white-space:nowrap;font-family:var(--numfont);font-size:13px;color:var(--tx)}#biasLbl svg{flex:0 0 auto;color:var(--tx2)}#biasLbl .bw{color:var(--tx2)}#controls{background:none!important;border:0!important;backdrop-filter:none!important;box-shadow:none!important}#controls #bDown,#controls #bUp{width:40px;height:40px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:16px;background:var(--hud)!important;backdrop-filter:blur(6px)}@media (max-width:760px){#controls #bDown,#controls #bUp{width:36px;height:36px}#biasLbl{height:36px;padding:0 10px}#profInfo{max-width:calc(48% - 14px)}}
 #controls{flex-wrap:nowrap!important;white-space:nowrap}#controls>*{flex:0 0 auto}
 @media (max-width:760px){#controls button{padding:6px 10px!important;font-size:12px!important}#biasLbl{min-width:0;font-size:12px}#stage #controls{left:8px!important;right:8px!important;max-width:none!important;transform:none!important;justify-content:center;flex-wrap:nowrap!important}#controls button.cico{width:36px;height:36px;padding:0!important}#controls .grp{padding:0 2px;gap:4px}#biasLbl .bl{display:none}}
 #stage .hud,#stage #wbox{zoom:var(--hz,1)}
@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.3</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.4</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -3122,9 +3122,10 @@ function renderUpList(wo, t) {
 // Anzeige in der Steuerleiste: Intensität in % und was das gerade in Watt ausmacht (bzw. fester Wattwert)
 function biasText() {
   const wo = ride.workout, el = $('#biasLbl'); if (!wo || !el) return;
-  if (wo.manual) { el.innerHTML = '<span class="bl">Fester Wert </span>' + settings.manualW + ' W'; return; }
+  const ic = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>';
+  if (wo.manual) { el.title = 'Fester Wattwert'; el.innerHTML = ic + settings.manualW + ' W'; return; }
   const b = ride.bias, tgt = currentTarget(), base = tgt ? tgt / (1 + b / 100) : 0, dw = Math.round(base * b / 100);
-  el.title = 'Intensität'; el.innerHTML = '<span class="bl">Int. </span>' + (b > 0 ? '+' : b < 0 ? '−' : '±') + Math.abs(b) + ' %' + (tgt ? ' · ' + (dw > 0 ? '+' : dw < 0 ? '−' : '±') + Math.abs(dw) + ' W' : '');
+  el.title = 'Intensität'; el.innerHTML = ic + (b > 0 ? '+' : b < 0 ? '−' : '±') + Math.abs(b) + ' %' + (tgt ? '<span class="bw">' + (dw > 0 ? '+' : dw < 0 ? '−' : '±') + Math.abs(dw) + ' W</span>' : '');
 }
 function updateControls() {
   const wo = ride.workout;

@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.5</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.6</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -4129,7 +4129,7 @@ async function showPbs(rd) {
 function showSummary(rd) {
   summaryRide = rd; const st = stats(rd); $('#stravaMsg').innerHTML = '';
   $('#summary').style.display = 'flex';
-  { const ti = $('#sumTitle'); ti.value = rideTitle(rd); ti.onchange = async () => { // eigener Name für den Strava-Upload, im Verlauf gemerkt
+  { const ti = $('#sumTitle'); ti.value = rideTitle(rd); ti.oninput = () => { const v = ti.value.trim(); rd.title = v && v !== rideTitle(Object.assign({}, rd, { title: null })) ? v : null; }; ti.onchange = async () => { // eigener Name für den Strava-Upload, im Verlauf gemerkt
       const v = ti.value.trim(); rd.title = v && v !== rideTitle(Object.assign({}, rd, { title: null })) ? v : null; if (!v) ti.value = rideTitle(rd);
       if (rd.id) try { const r = await idb.getRide(rd.id); if (r) { r.title = rd.title; await idb.putRide(r); } } catch (e) {} }; }
   $('#sumWhen').textContent = new Date(rd.start).toLocaleString('de-DE') + ' · ' + rd.routeName + (rd.workoutName ? ' · ' + rd.workoutName : '');
@@ -5472,9 +5472,10 @@ async function buildShareImage(rd) {
   // Kopf
   g.fillStyle = TX; g.font = `700 44px ${MONO}`; g.textBaseline = 'alphabetic'; g.fillText('kurbeln', pad, pad + 40);
   g.fillStyle = TX2; g.font = `400 26px ${MONO}`; g.textAlign = 'right'; g.fillText(new Date(rd.start).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), W - pad, pad + 38); g.textAlign = 'left';
-  const title = rd.routeName.replace(/ · [\d.]+ km.*$/, '').replace(/^Karlsruhe · /, '');
-  g.fillStyle = TX; g.font = `800 ${title.length > 18 ? 64 : 84}px ${UI}`; g.fillText(title, pad, 250, W - 2 * pad);
-  if (rd.workoutName) { g.fillStyle = ACC; g.font = `500 34px ${UI}`; g.fillText(woShort(rd.workoutName), pad, 302, W - 2 * pad); }
+  const own = rd.title ? rd.title.replace(/^Indoor kurbeln:\s*/i, '').trim() : ''; /* eigener Name aus der Zusammenfassung */
+  const title = own || rd.routeName.replace(/ · [\d.]+ km.*$/, '').replace(/^Karlsruhe · /, '');
+  g.fillStyle = TX; g.font = `800 ${title.length > 26 ? 52 : title.length > 18 ? 64 : 84}px ${UI}`; g.fillText(title, pad, 250, W - 2 * pad);
+  if (rd.workoutName && !(own && own.includes(woShort(rd.workoutName)))) { g.fillStyle = ACC; g.font = `500 34px ${UI}`; g.fillText(woShort(rd.workoutName), pad, 302, W - 2 * pad); }
   // Strecke
   const mapTop = 340, mapH = 400;
   if (route) {

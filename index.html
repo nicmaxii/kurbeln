@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.4</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.5</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2928,19 +2928,21 @@ function ghostGap() { // Sekunden; positiv = du liegst vorne
 // ---------- Orte unterwegs (OpenStreetMap über Overpass, je Strecke zwischengespeichert) ----------
 const places = { id: null, list: [], cur: undefined };
 const PLACE_R = { city: 3500, town: 1600, village: 900, suburb: 1000 };
-async function loadPlaces(r) {
-  places.id = r.id; places.list = []; places.cur = undefined;
-  if (!r.lat) return;
+async function loadPlaces(r, tries = 0) {
+  if (!tries) { places.id = r.id; places.list = []; places.cur = undefined; }
+  if (!r.lat || places.id !== r.id) return;
   const key = 'kurbel.places.' + r.id, c = LS.get(key, null);
-  if (c) { places.list = c; return; }
+  if (c && c.length) { places.list = c; return; } /* leere Liste nie als Ergebnis behalten (früher bei Zeitüberschreitung gespeichert) */
   const n = r.lat.length; let s = 90, w = 180, N = -90, E = -180;
   for (let i = 0; i < n; i += 5) { s = Math.min(s, r.lat[i]); N = Math.max(N, r.lat[i]); w = Math.min(w, r.lon[i]); E = Math.max(E, r.lon[i]); }
   const pad = .03, q = `[out:json][timeout:25];node[place~"^(city|town|village|suburb)$"](${(s - pad).toFixed(4)},${(w - pad).toFixed(4)},${(N + pad).toFixed(4)},${(E + pad).toFixed(4)});out;`;
   let js = null;
-  for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-    try { const res = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }); if (res.ok) { js = await res.json(); break; } } catch (e) { }
+  for (const u of ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    try { const res = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (res.ok) { const j = await res.json(); if (!(j.remark && /error|timed out/i.test(j.remark)) && (j.elements || []).length) { js = j; break; } } } catch (e) { }
   }
-  if (!js || places.id !== r.id) return;
+  if (places.id !== r.id) return;
+  if (!js) { if (tries < 5) setTimeout(() => loadPlaces(r, tries + 1), 30000 * (tries + 1)); return; } /* Dienst überlastet: später nochmal */
   const out = [];
   for (const el of js.elements || []) {
     const name = el.tags?.['name:de'] || el.tags?.name, rad = PLACE_R[el.tags?.place]; if (!name || !rad) continue;
@@ -2949,7 +2951,7 @@ async function loadPlaces(r) {
   }
   out.sort((a, b) => a.d - b.d);
   places.list = out.filter((p, i) => !out.slice(0, i).some(q => q.name === p.name && Math.abs(q.d - p.d) < 3000));
-  LS.set(key, places.list);
+  if (places.list.length) LS.set(key, places.list);
 }
 function updatePlaceHUD() {
   const box = $('#placeBox'), riding = ride.state === 'running' || ride.state === 'paused';

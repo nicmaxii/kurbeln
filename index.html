@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.2</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.3</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -3576,7 +3576,21 @@ async function snapScreen() { // gibt JPEG als Data-URL zurück
     if (sel === '#mapBox') { if (!$('#stage').classList.contains('no2d')) snapRoute(g, x, y, w, h); continue; }
     const img = await fn(); if (img) snapCover(g, img, x, y, w, h); else { g.fillStyle = cssv('--s1'); g.fillRect(x, y, w, h); } }
   for (const sel of ['header', '#stage', 'footer']) { const e = $(sel); if (e) snapDom(g, e, k); }
-  return c.toDataURL('image/jpeg', .9);
+  return snapFrame43(c).toDataURL('image/jpeg', .9);
+}
+function snapFrame43(c) { /* Querformat 4:3 für Strava: breite Bildschirme bekommen oben/unten einen Rand mit Logo und Strecke, hohe werden mittig beschnitten */
+  const cw = c.width, ch = c.height, oh = Math.round(cw * 3 / 4), o = document.createElement('canvas'); o.width = cw; o.height = oh;
+  const g = o.getContext('2d'); g.fillStyle = cssv('--s0') || '#0c0c0d'; g.fillRect(0, 0, cw, oh);
+  if (oh <= ch) { g.drawImage(c, 0, (ch - oh) / 2, cw, oh, 0, 0, cw, oh); return o; }
+  const pad = (oh - ch) / 2, fs = Math.max(12, Math.min(pad * .22, cw / 80));
+  g.drawImage(c, 0, pad); g.fillStyle = cssv('--ln') || '#2a2a2e'; g.fillRect(0, pad - 1, cw, 1); g.fillRect(0, pad + ch, cw, 1);
+  g.textBaseline = 'middle'; const y = pad + ch + pad / 2, x = cw * .03;
+  g.font = `500 ${fs * 1.15}px ${cssv('--logofont') || 'monospace'}`; g.fillStyle = cssv('--acc') || '#edff9a'; g.fillText('kurbeln', x, y);
+  const lw = g.measureText('kurbeln').width;
+  try { const rd = routeD(route, ride.distance); g.font = `400 ${fs}px ${cssv('--uifont') || 'sans-serif'}`; g.fillStyle = cssv('--tx2') || '#9a9a94';
+    g.fillText(`${shortName(route.name)} · km ${(rd / 1000).toFixed(1).replace('.', ',')} · ${Math.round(eleAt(route, rd))} m`, x + lw + fs * 1.2, y);
+    g.textAlign = 'right'; g.fillText(new Date().toLocaleDateString('de-DE'), cw - x, y); } catch (e) {}
+  return o;
 }
 function shotMeta(score) { const rd = routeD(route, ride.distance); return { score, km: (rd / 1000).toFixed(1).replace('.', ','), alt: Math.round(eleAt(route, rd)), img: null }; }
 $('#btnShot').onclick = async () => {

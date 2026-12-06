@@ -1456,7 +1456,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.0</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.1</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2726,7 +2726,7 @@ function profRem() { /* bis Gipfel / Ziel: km und Hm */
 }
 function profInfo() { const el = $('#profInfo'); if (!el) return; el.innerHTML = `<b>${esc(shortName(route.name))}</b>${routeLand(route) ? ' · ' + routeLand(route) : ''} · ${(route.len / 1000).toFixed(1).replace('.', ',')} km · ${Math.round(route.ascent)} Hm${route.loop ? ' · Rundkurs' : ''}`; }
 function startRide() {
-  shots.list = []; shots.manual = []; shots.lastD = -1e9; shots.busy = false;
+  shots.list = []; shots.manual = []; shots.lastD = -1e9; shots.busy = false; shots.svWhy = '';
   try { profInfo(); } catch (e) {}
   try { layoutForRoute(); } catch (e) {}
   live.pmK = clamp(settings.pmK || 0, -0.15, 0.15); // PowerMatch-Faktor der letzten Fahrt als Startwert
@@ -3487,7 +3487,14 @@ async function mlUpdate() {
   } catch (e) { mlMsg('Mapillary: ' + (e.message || e)); } finally { ml.busy = false; }
 }
 // ---------- Bilder von unterwegs: Kurbeln zeichnet den Bildschirm selbst nach (3D, Street View/Mapillary, Karte, alle Werte) – ohne Bildschirm-Teilen ----------
-const shots = { list: [], manual: [], lastD: -1e9, busy: false };
+const shots = { list: [], manual: [], lastD: -1e9, busy: false, svWhy: '' };
+(() => { /* Street View zeichnet per WebGL – ohne preserveDrawingBuffer ist das Bild beim Auslesen leer */
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, opt) {
+    if (/webgl/.test(type) && !(this.closest && this.closest('#v3d,#ml'))) opt = Object.assign({}, opt, { preserveDrawingBuffer: true });
+    return gc.call(this, type, opt);
+  };
+})();
 async function snapImg(url) { try { const r = await fetch(url, { mode: 'cors' }); if (!r.ok) return null; return await createImageBitmap(await r.blob()); } catch (e) { return null; } }
 function snap3d() { // 3D-Bild im render-Ereignis lesen (danach ist der WebGL-Puffer leer)
   const m = v3.map; if (!(v3.on && m && v3.ready)) return Promise.resolve(null);
@@ -3496,24 +3503,30 @@ function snap3d() { // 3D-Bild im render-Ereignis lesen (danach ist der WebGL-Pu
     m.triggerRepaint(); });
 }
 function snapSvLive() { /* Street View direkt vom Bildschirm (WebGL-Bild, falls lesbar) */
-  for (const cv of [...document.querySelectorAll('#sv canvas')].sort((a, b) => b.width * b.height - a.width * a.height)) {
+  const all = [...document.querySelectorAll('#sv canvas')];
+  if (!all.length) { shots.svWhy = 'kein Street-View-Bild auf dem Schirm'; return null; }
+  for (const cv of all.sort((a, b) => b.width * b.height - a.width * a.height)) {
     try { if (cv.width < 50) continue; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.drawImage(cv, 0, 0);
       const t = g.getImageData(0, 0, c.width, c.height).data; let lit = 0; for (let i = 0; i < t.length; i += 4 * 997) if (t[i] + t[i + 1] + t[i + 2] > 30) lit++;
-      if (lit > 5) return c; } catch (e) {}
+      if (lit > 5) return c; shots.svWhy = 'Street-View-Bild war beim Auslesen leer'; } catch (e) { shots.svWhy = 'Google sperrt das Auslesen des Street-View-Bilds'; }
   }
   return null;
 }
 let svSnapWarned = false;
 async function snapSv(w, h) {
+  { const live = snapSvLive(); if (live) { shots.svWhy = ''; return live; } }
+  if (!settings.gKey) { shots.svWhy = 'kein Google-Schlüssel'; return null; }
+  if (!sv.lastPano) { shots.svWhy = 'an dieser Stelle noch kein Street-View-Bild geladen'; return null; }
   if (sv.lastPano && settings.gKey) {
     const k = Math.min(640 / w, 640 / h, 1), hd = (sv.pano && sv.pano.getPov) ? sv.pano.getPov().heading : (sv.head || 0);
     try { const r = await fetch(`https://maps.googleapis.com/maps/api/streetview?size=${Math.round(w * k)}x${Math.round(h * k)}&pano=${encodeURIComponent(sv.lastPano)}&heading=${Math.round(hd)}&pitch=0&fov=90&key=${encodeURIComponent(settings.gKey)}`, { mode: 'cors' });
-      if (r.ok && /image/.test(r.headers.get('content-type') || '')) return await createImageBitmap(await r.blob());
+      if (r.ok && /image/.test(r.headers.get('content-type') || '')) { shots.svWhy = ''; return await createImageBitmap(await r.blob()); }
+      shots.svWhy = 'Google lehnt das Bild ab (' + r.status + ') – „Street View Static API“ im Google-Projekt aktivieren bzw. für den Schlüssel freigeben';
       const live = snapSvLive(); if (live) return live;
       if (!svSnapWarned) { svSnapWarned = true; const t = await r.text().catch(() => ''); console.warn('Street View Static:', r.status, t); toast('Street View fehlt im Bild: im Google-Projekt zusätzlich die „Street View Static API“ aktivieren (gleicher Schlüssel).', 9000); }
-    } catch (e) { const live = snapSvLive(); if (live) return live; }
+    } catch (e) { shots.svWhy = 'Abruf bei Google blockiert (' + (e.message || e) + ')'; }
   }
-  return snapSvLive();
+  return null;
 }
 async function snapMl() { if (!ml.lastId || !settings.mlKey) return null; try { const r = await fetch(`https://graph.mapillary.com/${ml.lastId}?fields=thumb_2048_url&access_token=${encodeURIComponent(settings.mlKey)}`); const u = (await r.json()).thumb_2048_url; return u ? snapImg(u) : null; } catch (e) { return null; } }
 function snapCover(g, img, x, y, w, h) { const iw = img.width, ih = img.height, sc = Math.max(w / iw, h / ih), sw = w / sc, sh = h / sc; g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h); }
@@ -3593,7 +3606,7 @@ async function showShots(rd) {
   const day = new Date(rd.start).toISOString().slice(0, 10), items = [];
   [...shots.manual, ...shots.list.filter(x => x.img).slice(0, 3)].slice(0, 6).forEach((x, i) => items.push({ url: x.img, lbl: 'km ' + x.km + ' · ' + x.alt + ' m', name: `Kurbeln_${day}_${i + 1}.jpg` }));
   if (!items.length || summaryRide !== rd) return;
-  box.innerHTML = '<h3>Bilder von unterwegs</h3><div class="shotGrid">' + items.map((it, i) => `<figure><img src="${esc(it.url)}" alt="" loading="lazy"><figcaption><span>${esc(it.lbl)}</span><button data-shot="${i}">Laden</button></figcaption></figure>`).join('') + '</div>';
+  box.innerHTML = '<h3>Bilder von unterwegs</h3><div class="shotGrid">' + items.map((it, i) => `<figure><img src="${esc(it.url)}" alt="" loading="lazy"><figcaption><span>${esc(it.lbl)}</span><button data-shot="${i}">Laden</button></figcaption></figure>`).join('') + '</div>' + (shots.svWhy ? `<p class="hint">Street View fehlt in den Bildern: ${esc(shots.svWhy)}.</p>` : '');
   box.onclick = e => { const b = e.target.closest('[data-shot]'); if (b) { const it = items[+b.dataset.shot]; shotSave(it.url, it.name); } };
   box.style.display = '';
 }

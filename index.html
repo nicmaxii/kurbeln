@@ -414,7 +414,9 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .dtip{background:var(--s2)!important;border:1px solid var(--ln);box-shadow:0 8px 24px rgba(0,0,0,.5)!important}.dtip,.dtip div{color:var(--tx2)!important}.dtip b{color:var(--tx)!important}
 .ccats .cz{font-family:var(--numfont);font-size:11px;opacity:.7;margin-right:5px}
 .subcats{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:2px 0 14px;border-bottom:1px solid var(--ln)}
-#libQ{margin:0 0 6px auto;width:240px;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}#libQ:focus{outline:none;border-color:var(--acc)}.subcats button{border-radius:0;padding:10px 14px 9px;font-size:15px;font-weight:500;background:transparent;color:var(--tx2);border:0;border-bottom:2px solid transparent;margin-bottom:-1px}
+#subRow .subTools{margin:0 0 6px auto;display:flex;gap:8px;align-items:center}
+#woSort{width:auto!important;min-width:0;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}
+#libQ{width:240px;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}#libQ:focus{outline:none;border-color:var(--acc)}.subcats button{border-radius:0;padding:10px 14px 9px;font-size:15px;font-weight:500;background:transparent;color:var(--tx2);border:0;border-bottom:2px solid transparent;margin-bottom:-1px}
 .subcats button small{font-family:var(--numfont);font-size:11px;color:var(--tx2);margin-left:6px}.subcats button:hover{color:var(--tx)}.subcats button.on,#setup .subcats button.on{background:transparent!important;color:var(--tx)!important;border-bottom-color:var(--acc)!important}
 .ccats button{border:0;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;background:var(--s1);color:var(--tx);display:flex;align-items:center;gap:6px;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--cc) 35%,#fff),0 1px 2px rgba(0,0,0,.05);transition:transform .1s}
 .ccats button:hover{transform:translateY(-2px)}
@@ -1474,7 +1476,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.6</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.7</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2176,8 +2178,9 @@ const LIB = [
   ['LIT', 'LIT - 5h30', 330, '330m@65'],
   ['LIT', 'LIT - 6h', 360, '360m@65'],
 ];
-const LIB_CATS = ['Bibliothek'];
+const LIB_CATS = [];
 // Hauptzone eines Workouts (kurze VO2max-Intervalle wie 30/30 bei 125 % zählen zu Z5): höchste Zone, in der mindestens 30 % der harten Zeit (ab Z3) liegen; kaum harte Zeit → Z1–2
+const LIB_ZONE_CAT = { 'Z1–2': 'Zone 2', 'Z3': 'Tempo & Sweet Spot', 'Z4': 'Schwelle', 'Z5': 'VO2max', 'Z6–7': 'Sprint' };
 function libZone(segs) {
   const z = q => q < .56 ? 1 : q < .76 ? 2 : q < .91 ? 3 : q < 1.06 ? 4 : q < 1.31 ? 5 : 6, t = [0, 0, 0, 0, 0, 0, 0]; let tot = 0;
   for (const s of segs) { if (s.free) continue; const d = s.dur || 0; tot += d; t[z((s.p0 + s.p1) / 2)] += d; }
@@ -2190,7 +2193,7 @@ const LIB_WORKOUTS = LIB.map(([c, name, T, spec, d]) => {
   const segs = libParse(spec), rest = T * 60 - segs.reduce((a, s) => a + (s.dur || 0), 0), f = segs.find(s => s.dur == null);
   if (f) f.dur = Math.max(0, rest);
   const ok = segs.filter(s => s.dur > 0);
-  return Object.assign(wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), 'Bibliothek', name, d || libDesc(ok), ok), { sub: c === 'Rennen' ? 'Rennen & Tests' : libZone(ok) });
+  return Object.assign(wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), c === 'Rennen' ? 'Test' : LIB_ZONE_CAT[libZone(ok)], name, d || libDesc(ok), ok), { lib: true });
 });
 // ---------- VO2max-Progressionen: Stufen von leicht nach schwer (Unterordner in „VO2max“) ----------
 // Intervall-Serien: [Serien, Wiederholungen]; lange Intervalle: [Anzahl, Minuten, % FTP, Pause min]
@@ -2243,9 +2246,9 @@ const MIX_WORKOUTS = MIX.map(([id, name, sets, d]) => {
 const WO_CATS = ['Erholung', 'Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'Sprint', 'Test', ...LIB_CATS];
 // Reiter nach Trainingszonen (Coggan, % FTP): interne Namen bleiben, angezeigt wird Zone + Name
 const CAT_ZONE = { 'Erholung': ['Z1', 'Erholung'], 'Zone 2': ['Z2', 'Grundlage'], 'Tempo & Sweet Spot': ['Z3', 'Tempo & Sweet Spot'], 'Schwelle': ['Z4', 'Schwelle'], 'VO2max': ['Z5', 'VO2max'], 'Sprint': ['Z6–7', 'Anaerob & Sprint'] };
-const catLbl = c => CAT_ZONE[c] ? CAT_ZONE[c][0] + ' ' + CAT_ZONE[c][1] : c;
-const catLblHtml = c => CAT_ZONE[c] ? `<span class="cz">${CAT_ZONE[c][0]}</span>${esc(CAT_ZONE[c][1])}` : esc(c);
-const WO_CAT_TIP = { 'Zone 2': 'Zone 2 Grundlage (56–75 % FTP): lange und ruhig – mehr Mitochondrien, besserer Fettstoffwechsel, Basis für alles andere', 'Tempo & Sweet Spot': 'Zone 3 Tempo (76–90 % FTP), Sweet Spot 88–94 %: zügig, aber lange machbar – hebt die Dauerleistung mit wenig Ermüdung', 'Schwelle': 'Zone 4 Schwelle (91–105 % FTP): Blöcke von 6–30 min rund um die FTP – schiebt die Laktatschwelle nach oben', 'VO2max': 'Zone 5 VO2max (106–120 % FTP): Ziel ist möglichst viel Zeit nahe der maximalen Sauerstoffaufnahme. Lange Intervalle (3–5 min) oder kurze mit kurzer Pause (30/15, 40/20, 30/30) – die kurzen bringen bei gleicher Anstrengung oft mehr Zeit im Bereich über 90 % VO2max (Rønnestad)', 'Sprint': 'Zone 6–7 (über 120 % FTP): Anaerobe Kapazität (30 s – 2 min, z. B. Tabata, 6×1 min) und Sprints – mit langen Pausen', 'Erholung': 'Zone 1 Erholung (unter 55 % FTP): locker kurbeln, Beine lockern', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek': 'Deine Workouts aus der Trainings-App, nach Hauptzone sortiert (Z1–2 bis Z6–7) plus Rennen & Tests' };
+const catLbl = c => CAT_ZONE[c] ? CAT_ZONE[c][0] + ' ' + CAT_ZONE[c][1] : c === 'Test' ? 'Tests & Rennen' : c;
+const catLblHtml = c => CAT_ZONE[c] ? `<span class="cz">${CAT_ZONE[c][0]}</span>${esc(CAT_ZONE[c][1])}` : esc(catLbl(c));
+const WO_CAT_TIP = { 'Zone 2': 'Zone 2 Grundlage (56–75 % FTP): lange und ruhig – mehr Mitochondrien, besserer Fettstoffwechsel, Basis für alles andere', 'Tempo & Sweet Spot': 'Zone 3 Tempo (76–90 % FTP), Sweet Spot 88–94 %: zügig, aber lange machbar – hebt die Dauerleistung mit wenig Ermüdung', 'Schwelle': 'Zone 4 Schwelle (91–105 % FTP): Blöcke von 6–30 min rund um die FTP – schiebt die Laktatschwelle nach oben', 'VO2max': 'Zone 5 VO2max (106–120 % FTP): Ziel ist möglichst viel Zeit nahe der maximalen Sauerstoffaufnahme. Lange Intervalle (3–5 min) oder kurze mit kurzer Pause (30/15, 40/20, 30/30) – die kurzen bringen bei gleicher Anstrengung oft mehr Zeit im Bereich über 90 % VO2max (Rønnestad)', 'Sprint': 'Zone 6–7 (über 120 % FTP): Anaerobe Kapazität (30 s – 2 min, z. B. Tabata, 6×1 min) und Sprints – mit langen Pausen', 'Erholung': 'Zone 1 Erholung (unter 55 % FTP): locker kurbeln, Beine lockern', 'Test': 'FTP-Tests (danach FTP im Profil eintragen) und Rennvorbereitung', 'Bibliothek': 'Deine Workouts aus der Trainings-App, nach Hauptzone sortiert (Z1–2 bis Z6–7) plus Rennen & Tests' };
 const FAV_WORKOUTS = [
   fav('z2_60', 'Zone 2 · 1 h', 'Rampe 10 min, 45 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 2700, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
   fav('z2_90', 'Zone 2 · 1,5 h', 'Rampe 10 min, 75 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 4500, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
@@ -5037,23 +5040,27 @@ function fillSelects() {
   else if (settings.woCat === 'Frei') list = FREE_CARDS;
   else if (settings.woCat === 'Beliebt') list = FAV_WORKOUTS;
   else list = allWorkouts().filter(w => woCat(w) === settings.woCat);
-  // Unterordner (z. B. VO2max: Klassisch, 30/15, 40/20, 30/30, 4–5 min)
-  const subs = list.some(w => w.sub) ? [...(list.some(w => !w.sub) ? ['Klassisch'] : []), ...[...new Set(list.filter(w => w.sub).map(w => w.sub))].sort((x, y) => { const o = ['Z1–2', 'Z3', 'Z4', 'Z5', 'Z6–7', 'Rennen & Tests'], i = o.indexOf(x), j = o.indexOf(y); return i < 0 || j < 0 ? 0 : i - j; })] : [];
-  $('#subRow').style.display = subs.length ? '' : 'none';
-  if (subs.length) {
-    const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : subs[0];
-    $('#subRow').innerHTML = subs.map(x => `<button class="${x === sel ? 'on' : ''}" data-sub="${esc(x)}">${esc(x)}<small>${list.filter(w => (w.sub || 'Klassisch') === x).length}</small></button>`).join('');
+  // Filter-Zeile: „Alle“ zuerst, dann Unterordner (30/15, 40/20 …), „Bibliothek“; Sortierung; Suche über alle Workouts
+  const zoneCat = !['Plan', 'Frei', 'Beliebt'].includes(settings.woCat);
+  $('#subRow').style.display = zoneCat ? '' : 'none';
+  if (zoneCat) {
+    const named = [...new Set(list.filter(w => w.sub).map(w => w.sub))];
+    const subs = ['Alle', ...(named.length && list.some(w => !w.sub && !w.lib) ? ['Klassisch'] : []), ...named, ...(list.some(w => w.lib) && list.some(w => !w.lib) ? ['Bibliothek'] : [])];
+    const inSub = (w, x) => x === 'Alle' || (x === 'Bibliothek' ? w.lib : x === 'Klassisch' ? !w.sub && !w.lib : w.sub === x);
+    const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : 'Alle';
+    const SORTS = { dur: 'Dauer', tss: 'Belastung', name: 'Name' }, so = SORTS[settings.woSort] ? settings.woSort : 'dur';
+    $('#subRow').innerHTML = (subs.length > 1 ? subs.map(x => `<button class="${x === sel && !libQ ? 'on' : ''}" data-sub="${esc(x)}">${esc(x)}<small>${list.filter(w => inSub(w, x)).length}</small></button>`).join('') : '') +
+      `<span class="subTools"><select id="woSort" aria-label="Sortieren">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}"${k === so ? ' selected' : ''}>${v}</option>`).join('')}</select><input id="libQ" type="search" placeholder="Alle Workouts durchsuchen" value="${esc(libQ)}" aria-label="Workouts durchsuchen"></span>`;
     $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { libQ = ''; settings.woSub = Object.assign({}, settings.woSub, { [settings.woCat]: b.dataset.sub }); saveSettings(); fillSelects(); });
-    const qw = settings.woCat === 'Bibliothek' ? libQ.toLowerCase().split(/\s+/).filter(Boolean) : [];
-    if (qw.length) { list = list.filter(w => { const t = (w.name + ' ' + (w.desc || '') + ' ' + (w.sub || '')).toLowerCase(); return qw.every(q => t.includes(q)); }); $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.classList.remove('on')); }
-    else list = list.filter(w => (w.sub || 'Klassisch') === sel);
-  }
-  if (settings.woCat === 'Bibliothek') {
-    $('#subRow').insertAdjacentHTML('beforeend', `<input id="libQ" type="search" placeholder="In der Bibliothek suchen" value="${esc(libQ)}" aria-label="Bibliothek durchsuchen">`);
+    $('#woSort').onchange = e => { settings.woSort = e.target.value; saveSettings(); fillSelects(); };
     $('#libQ').oninput = e => { libQ = e.target.value; fillSelects(); const q = $('#libQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); };
-    list = list.slice().sort((x, y) => woTotal(x) - woTotal(y));
+    const qw = libQ.toLowerCase().split(/\s+/).filter(Boolean);
+    if (qw.length) list = allWorkouts().filter(w => { const t = (w.name + ' ' + (w.desc || '') + ' ' + (w.sub || '') + ' ' + catLbl(woCat(w))).toLowerCase(); return qw.every(q => t.includes(q)); });
+    else list = list.filter(w => inSub(w, sel));
+    const key = { dur: woTotal, tss: woTss, name: null }[so];
+    list = list.slice().sort((x, y) => key ? key(x) - key(y) : x.name.localeCompare(y.name, 'de'));
   }
-  $('#favRow').innerHTML = !list.length && libQ && settings.woCat === 'Bibliothek' ? `<p class="sub" style="grid-column:1/-1">Nichts gefunden für „${esc(libQ)}“.</p>` : renderWoCards(list);
+  $('#favRow').innerHTML = !list.length && libQ ? `<p class="sub" style="grid-column:1/-1">Nichts gefunden für „${esc(libQ)}“.</p>` : renderWoCards(list);
   $('#favRow').querySelectorAll('[data-fav]').forEach(b => b.onclick = e => e.target.closest('[data-det]') ? openWoView(b.dataset.fav) : pickWorkout(b.dataset.fav));
   renderRouteCards(); renderPlanBanner();
 }

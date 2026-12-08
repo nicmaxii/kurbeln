@@ -109,7 +109,7 @@ body:has(.overlay[style*="flex"]) #toast{top:auto;bottom:110px}
 #stage[data-side="2d"] #mapBox{left:var(--split,50%);z-index:2;border-left:2px solid #000}
 #splitBar{display:none;position:absolute;top:0;bottom:0;left:calc(var(--split,50%) - 6px);width:12px;z-index:4;cursor:col-resize}#splitBar::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--tx2);opacity:.7}#splitBar:hover::after{background:var(--acc);opacity:1}
 #stage.split #splitBar{display:block}
-body:not(.riding) #btnFollow{display:none!important}.rstats .rsv{flex-basis:100%;font-size:11px;color:var(--tx2)}#stage.no2d #mapBox{visibility:hidden}#stage.no2d #btnHeadUp,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnZoomRoute,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnFollow{display:none!important}
+body:not(.riding) #btnFollow{display:none!important}#stage.no2d #mapBox{visibility:hidden}#stage.no2d #btnHeadUp,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnZoomRoute,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnFollow{display:none!important}
 #stage.split #mapTools{right:calc(100% - var(--split,50%) + 12px);bottom:90px}
 #stage.split #controls{left:calc(var(--split,50%) / 2);flex-wrap:wrap;justify-content:center;max-width:calc(var(--split,50%) - 24px)}
 #viewPick{display:none;position:absolute;right:calc(100% + 8px);bottom:0;width:300px;background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.4)}#viewPick.open{display:flex}#viewPick small{color:var(--tx2);font-size:12px}#viewPick .subcats{margin:0 0 6px}#viewPick .vswap{align-self:flex-start}
@@ -339,7 +339,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .calGrid .cd i{display:block;border-radius:50%;background:var(--acc)}.calGrid .cd.plan i{background:transparent;border:1.5px solid var(--tx2)}
 .calSum{margin-top:8px;font-size:13px;color:var(--tx2)}
 #sumShots h3{margin:14px 0 8px}.shotGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.shotGrid figure{margin:0;border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--s1)}.shotGrid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--s2)}.shotGrid figcaption{display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:12px;color:var(--tx2)}.shotGrid figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sumPb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--acc);color:var(--onacc)}.sumPb b{font-size:16px}.sumPb div{font-size:14px;margin-top:4px;font-family:var(--numfont)}.coachRow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.sumPb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--acc);color:var(--onacc)}.sumPb b{font-size:16px}.sumPb div{font-size:14px;margin-top:4px;font-family:var(--numfont)}.coachRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
 .coachCard{background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .coachCard .ctag{font-size:12px;color:var(--tx2);font-weight:700;display:flex;align-items:center;gap:6px}.coachCard .ctag i{width:8px;height:8px;border-radius:50%;background:var(--cc,var(--acc))}
 .coachCard .wprof{height:44px}.coachCard .wprof svg{width:100%;height:100%;display:block}
@@ -568,7 +568,14 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .pbText b,.pcHead b{font-weight:600}.pbBtn,.planCard .primary,#calDlg button.primary,#dashDlg button.primary,#planDlg .actions button.primary,.dBtn{font-weight:600!important}
 .pbLink{font-weight:500!important}
 .planCard{border-radius:18px;border-left-width:4px}
-.pwL{font-weight:600}.pSess b{font-weight:600}.pSess em{font-weight:600}.science summary{font-weight:600}
+.pwL{font-weight:600}.pSess b{font-weight:600}.pSess em{font-weight:600}.science{margin-top:24px;background:none;border-radius:0;border-top:1px solid var(--ln);padding:14px 0 0}
+.science summary{font-weight:500;font-size:13px;color:var(--tx2);list-style:none;cursor:pointer}.science summary::-webkit-details-marker{display:none}
+.science summary::before{content:'+ ';font-family:var(--numfont)}.science[open] summary::before{content:'− '}.science summary:hover{color:var(--tx)}
+.science ul{list-style:none;padding:0;margin:10px 0 0;font-size:13px;line-height:1.5}
+.science li{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:10px 0;border-bottom:1px solid var(--ln);margin:0}
+.science li b{font-weight:500;color:var(--tx)}.science li span{color:var(--tx2)}
+.science small{display:block;color:var(--tx2);font-size:11.5px;margin-top:2px;font-style:italic}
+@media (max-width:760px){.science li{grid-template-columns:1fr;gap:2px}}
 #setup .dfSeg button b{font-weight:600}
 .dTile,.dCard{border-radius:16px;background:var(--s0)}.dTile b{font-weight:600}.dTile small,.dLeg{font-weight:500}.dCard h3{font-weight:600}.calBig{font-weight:600}
 
@@ -1464,7 +1471,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.9</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.0</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -4471,7 +4478,7 @@ function renderPlanBanner() {
   b.querySelectorAll('[data-plan-pick]').forEach(x => x.onclick = () => pickWorkout(x.dataset.planPick, 'Plan'));
   b.querySelectorAll('[data-plan-done]').forEach(x => x.onclick = () => { plan.done[x.dataset.planDone] = new Date().toISOString().slice(0, 10); savePlan(); renderPlanBanner(); fillSelects(); });
 }
-const scienceHtml = () => `<details class="science"><summary>Worauf die Pläne basieren</summary><ul>${PLAN_SCIENCE.map(([t, d, src]) => `<li><b>${esc(t)}</b> ${esc(d)} <small>${esc(src)}</small></li>`).join('')}</ul></details>`;
+const scienceHtml = () => `<details class="science"><summary>Grundlagen und Quellen</summary><ul>${PLAN_SCIENCE.map(([t, d, src]) => `<li><b>${esc(t)}</b><span>${esc(d)}<small>${esc(src)}</small></span></li>`).join('')}</ul></details>`;
 function weekBars(P) {
   const t = P.w.map(wk => wk.reduce((a, id) => a + woTss(workoutById(id)), 0)), mx = Math.max(...t);
   return `<div class="pcWeeks">${t.map((v, i) => `<i style="height:${Math.round(v / mx * 40 + 4)}px" title="Woche ${i + 1}: ${v} TSS${P.easy.includes(i) ? ' (leichter)' : ''}"${P.easy.includes(i) ? ' class="e"' : ''}></i>`).join('')}</div><div class="pcAx"><span>Woche 1</span><span>Belastung pro Woche</span><span>Woche ${P.weeks}</span></div>`;
@@ -4563,24 +4570,7 @@ const RT_TABS = [['ka', 'Karlsruhe'], ['tu', 'Tübingen'], ['fr', 'Schwarzwald']
 const RT_ALPEN = ['wo_stelvio', 'wo_mortirolo', 'wo_sella', 'wo_glockner'], RT_KLASS = ['wo_flandern', 'wo_champs', 'wo_huy', 'wo_angliru'];
 const rtTabOf = r => r.id.startsWith('al_') || RT_ALPEN.includes(r.id) ? 'al' : r.id.startsWith('kl_') || RT_KLASS.includes(r.id) ? 'pro' : r.id.startsWith('ka_') ? 'ka' : r.id.startsWith('be_') ? 'be' : r.id.startsWith('tu_') ? 'tu' : r.id.startsWith('fr_') ? 'fr' : r.id.startsWith('ma_') ? 'ma' : r.id.startsWith('wo_') ? 'wo' : r.id.startsWith('pro_') ? 'pro' : 'own';
 const shortName = n => n.replace(/ · [\d.]+ km.*$/, '').replace(/ · \d+(:\d+)? h$/, '');
-/* Street-View-Abdeckung je Strecke: 20 Punkte entlang der Strecke bei Google nachfragen, Ergebnis gemerkt */
-const svCov = LS.get('kurbel.svcov', {});
-let svCovBusy = false, svCovMode = 'meta';
-async function svCovPoint(la, lo) {
-  if (svCovMode === 'meta') { try { const j = await (await fetch(`https://maps.googleapis.com/maps/api/streetview/metadata?location=${la},${lo}&radius=50&source=outdoor&key=${encodeURIComponent(settings.gKey)}`)).json(); if (j.status === 'OK') return true; if (j.status === 'ZERO_RESULTS') return false; svCovMode = 'js'; } catch (e) { svCovMode = 'js'; } }
-  await loadGoogle(); if (!sv.lib) sv.lib = await google.maps.importLibrary('streetView'); const S = sv.svc || (sv.svc2 = sv.svc2 || new sv.lib.StreetViewService());
-  try { await S.getPanorama({ location: { lat: la, lng: lo }, radius: 50, source: sv.lib.StreetViewSource.OUTDOOR }); return true; } catch (e) { return false; }
-}
-async function svCovRoute(r) { const N = 20, P = []; for (let k = 0; k < N; k++) P.push(latLonAt(r, (k + .5) / N * r.len)); let ok = 0;
-  for (let i = 0; i < N; i += 5) ok += (await Promise.all(P.slice(i, i + 5).map(p => svCovPoint(p[0], p[1])))).filter(Boolean).length;
-  return Math.round(ok / N * 100); }
-const svCovTag = r => settings.gKey && r.lat ? `<span class="rsv" title="Anteil der Strecke mit Google Street View (20 Stichproben)">${svCov[r.id] == null ? 'Street View …' : 'Street View ' + svCov[r.id] + ' %'}</span>` : '';
-async function svCovScan(list) {
-  if (svCovBusy || !settings.gKey || sv.authFailed) return; svCovBusy = true;
-  try { for (const r of list) { if (!r.lat || svCov[r.id] != null) continue;
-      svCov[r.id] = await svCovRoute(r); LS.set('kurbel.svcov', svCov);
-      const el = document.querySelector(`.rcard[data-route="${CSS.escape(r.id)}"] .rsv`); if (el) el.outerHTML = svCovTag(r); } } catch (e) {} finally { svCovBusy = false; }
-}
+try { localStorage.removeItem('kurbel.svcov'); } catch (e) {}
 function renderRouteCards() {
   const box = $('#rtCards'); if (!box) return;
   if (!settings.rtTab) settings.rtTab = rtTabOf(route);
@@ -4590,7 +4580,7 @@ function renderRouteCards() {
   box.innerHTML = list.map(r => `<button class="rcard${r.id === route.id ? ' on' : ''}" data-route="${esc(r.id)}" title="${esc(r.desc || '')}">
       <div class="rprof">${routeSvg(r)}</div>
       <div class="rname">${esc(shortName(r.name))}</div>
-      <div class="rstats"><span><b>${(r.len / 1000).toFixed(1).replace('.', ',')}</b> km</span><span><b>${Math.round(r.ascent)}</b> Hm</span>${svCovTag(r)}</div>
+      <div class="rstats"><span><b>${(r.len / 1000).toFixed(1).replace('.', ',')}</b> km</span><span><b>${Math.round(r.ascent)}</b> Hm</span></div>
       <div class="rtags">${routeTags(r)}</div>${r.imported ? '<span class="rdel" data-del="1" title="Strecke entfernen">✕</span>' : ''}</button>`).join('') +
     (settings.rtTab === 'own' ? `<button class="rcard add" data-addgpx><div class="addIcon">＋</div><div class="rname">Eigene Strecke</div><div class="sub">GPX-Datei, z. B. von komoot – oder einfach ins Fenster ziehen</div></button><button class="rcard add" data-addstrava><div class="addIcon">＋</div><div class="rname">Aus Strava</div><div class="sub">Eine deiner Strava-Ausfahrten als Strecke übernehmen</div></button>` : '');
   box.querySelectorAll('[data-route]').forEach(b => b.onclick = e => {
@@ -4600,7 +4590,6 @@ function renderRouteCards() {
   box.querySelector('[data-addgpx]')?.addEventListener('click', () => $('#btnGpx').click());
   box.querySelector('[data-addstrava]')?.addEventListener('click', () => openStravaImport());
   box.querySelector('.rcard.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  setTimeout(() => svCovScan(list), 400);
 }
 function pickWorkout(id, cat) {
   if (!workoutById(id) && id !== 'none' && id !== 'manual') return toast('Workout nicht gefunden');

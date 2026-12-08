@@ -297,6 +297,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .lnav{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:center;gap:34px;font-size:13px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06);z-index:2;opacity:calc(1 - var(--p) * 2.5)}
 .lnav a{color:var(--tx);text-decoration:none;opacity:.8;cursor:pointer;letter-spacing:-.01em}.lnav a:hover{opacity:1}
 .lnav .brand{position:absolute;left:22px;font-weight:600;font-size:17px;letter-spacing:-.02em;opacity:1}
+.lnav{justify-content:flex-end;padding-right:126px}
 .lnav .cta{position:absolute;right:16px;background:var(--acc);color:var(--onacc);border-radius:980px;padding:5px 14px;font-size:12px;opacity:1}
 .lhero{position:absolute;left:0;right:0;top:calc(48px + 5vh);text-align:center;z-index:1;opacity:calc(1 - var(--p) * 3);transform:translateY(calc(var(--p) * -80px));pointer-events:none;padding:0 16px}
 .lhero h1{text-shadow:0 2px 30px rgba(0,0,0,.55);margin:0 0 6px;font-size:clamp(52px,7.5vw,104px);font-weight:700;letter-spacing:-.04em;line-height:1.02}
@@ -527,7 +528,7 @@ body.lv #setup .wcard.free{grid-template-columns:minmax(0,1fr) 2fr;grid-template
 }
 /* ---------- Handy während der Fahrt (hoch und quer) ---------- */
 @media (max-width:760px),(max-height:500px){
-  body.riding #btnDash,body.riding #btnPlan,body.riding #btnHist,body.riding #sMode,body.riding #btnPip{display:none!important}
+  body.riding #btnDash,body.riding #btnPlan,body.riding #btnHist,body.riding #btnMe,body.riding #sMode,body.riding #btnPip{display:none!important}
   body.riding #mapTools{display:none!important}
   #mapBox .leaflet-control-zoom{display:none}
 }
@@ -675,6 +676,7 @@ footer .cap{display:none}
 input[type=range]{accent-color:var(--acc)}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--s1)!important;color:var(--tx)!important;border-color:var(--ln)!important}
 .leaflet-container .leaflet-control-attribution{background:rgba(12,12,13,.7);color:var(--tx2)}
+#btnPlan,#btnSetup{display:none!important}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
 /* required styles */
@@ -1352,7 +1354,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <body>
 <div id="landing">
   <canvas id="ltrail" aria-hidden="true"></canvas><canvas id="lcv"></canvas>
-  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="plan">Trainingsplan</a><a data-go="history">Meine Fahrten</a><a data-go="map">Kurbeln</a><a class="cta" data-go="start">Losfahren</a></nav>
+  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="history">Meine Fahrten</a><a data-go="me">Über mich</a><a class="cta" data-go="start">Losfahren</a></nav>
   <div class="lgrain"></div><div class="lhero"><h1>kurbeln</h1>
     <div class="lbtns"><button class="b1" data-go="start">Losfahren</button><button class="b2" data-go="demo">Demo ansehen ›</button></div></div>
   <div class="lhint">Scrollen oder heranzoomen, um einzutauchen<span>⌄</span></div>
@@ -1385,6 +1387,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <button id="btnDash" title="Deine Form, FTP und Wochen im Überblick">Dashboard</button>
   <button id="btnPlan" title="Trainingsplan">Trainingsplan</button>
   <button id="btnHist" title="Deine gespeicherten Fahrten">Meine Fahrten</button>
+  <button id="btnMe" title="FTP, Gewicht, Puls und Einstellungen">Über mich</button>
   <button id="btnSetup">Kurbeln</button>
 </header>
 
@@ -1496,7 +1499,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.20</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.21</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1544,18 +1547,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </details>
       </section>
 
-      <section class="sec">
-        <div class="sh"><span class="step">3</span><h3>Über dich</h3></div>
-        <div class="grid3">
-          <div><label>FTP (Watt) <span class="i" data-tip="Deine Dauerleistung für etwa eine Stunde. Alle Workouts rechnen damit. Unbekannt? Mach den FTP-Rampentest.">i</span></label><input type="number" id="iFtp" min="50" max="600"></div>
-          <div><label>Gewicht (kg) <span class="i" data-tip="Für das Tempo auf der Strecke und W/kg.">i</span></label><input type="number" id="iWeight" min="30" max="200" step="0.5"></div>
-          <div><label>Steigungen (%) <span class="i" data-tip="Wie stark der Trainer Steigungen nachbildet. 100 % = echt, 50 % = halb so steil (wie bei Zwift).">i</span></label><input type="number" id="iDiff" min="0" max="100" step="5"></div>
-          <div><label>Max. Puls <span class="i" data-tip="Dein höchster Puls (z. B. aus einem harten Rennen). Leer lassen: Kurbeln nimmt den höchsten Wert aus deinen Fahrten. Wird für die Prognose von FTP und VO2max gebraucht.">i</span></label><input type="number" id="iHrMax" min="120" max="230" placeholder="auto"></div>
-        </div>
-        <div class="srow"><span>PowerMatch <span class="i" data-tip="An: Der Powermeter gibt die Wattzahl vor – für Anzeige, Aufzeichnung und Strava – und der Trainer wird so nachgeregelt, dass die Zielwatt am Powermeter stimmen. Aus: Der Trainer steuert, der Powermeter läuft nur nebenher mit. Bei einem einseitigen Powermeter vorher „Einseitiger Powermeter (Wert ×2)“ einschalten.">i</span></span><label class="sw"><input type="checkbox" id="cPM"></label></div>
-        <div class="srow"><span>Gegen eigene Bestzeit fahren (Geist) <span class="i" data-tip="Deine schnellste frühere Fahrt auf dieser Strecke fährt als grauer Punkt mit. Rechts oben siehst du, wie viele Sekunden du vorne oder hinten liegst.">i</span></span><label class="sw"><input type="checkbox" id="cGhost"></label></div>
-        <div class="srow"><span>Einseitiger Powermeter (Wert ×2) <span class="i" data-tip="Für Powermeter, die nur ein Bein messen (z. B. linke Kurbel oder ein Pedal) und dabei die halbe Leistung senden. Kurbeln verdoppelt dann den Wert – wie es andere Apps automatisch tun.">i</span></span><label class="sw"><input type="checkbox" id="cPMx2"></label></div>
-      </section>
 
       <details class="sec more">
         <summary>Weitere Einstellungen</summary>
@@ -1568,6 +1559,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
   </div>
 
+  <div class="overlay" id="meDlg" style="display:none">
+    <div class="card menu" style="width:min(820px,100%)">
+      <div class="mhead"><h2>Über mich</h2></div>
+      <section class="sec">
+        <div class="sh"><h3>Deine Werte</h3></div>
+        <div class="grid3">
+          <div><label>FTP (Watt) <span class="i" data-tip="Deine Dauerleistung für etwa eine Stunde. Alle Workouts rechnen damit. Unbekannt? Mach den FTP-Rampentest.">i</span></label><input type="number" id="iFtp" min="50" max="600"></div>
+          <div><label>Gewicht (kg) <span class="i" data-tip="Für das Tempo auf der Strecke und W/kg.">i</span></label><input type="number" id="iWeight" min="30" max="200" step="0.5"></div>
+          <div><label>Steigungen (%) <span class="i" data-tip="Wie stark der Trainer Steigungen nachbildet. 100 % = echt, 50 % = halb so steil (wie bei Zwift).">i</span></label><input type="number" id="iDiff" min="0" max="100" step="5"></div>
+          <div><label>Max. Puls <span class="i" data-tip="Dein höchster Puls (z. B. aus einem harten Rennen). Leer lassen: Kurbeln nimmt den höchsten Wert aus deinen Fahrten. Wird für die Prognose von FTP und VO2max gebraucht.">i</span></label><input type="number" id="iHrMax" min="120" max="230" placeholder="auto"></div>
+        </div>
+        <div class="srow"><span>PowerMatch <span class="i" data-tip="An: Der Powermeter gibt die Wattzahl vor – für Anzeige, Aufzeichnung und Strava – und der Trainer wird so nachgeregelt, dass die Zielwatt am Powermeter stimmen. Aus: Der Trainer steuert, der Powermeter läuft nur nebenher mit. Bei einem einseitigen Powermeter vorher „Einseitiger Powermeter (Wert ×2)“ einschalten.">i</span></span><label class="sw"><input type="checkbox" id="cPM"></label></div>
+        <div class="srow"><span>Gegen eigene Bestzeit fahren (Geist) <span class="i" data-tip="Deine schnellste frühere Fahrt auf dieser Strecke fährt als grauer Punkt mit. Rechts oben siehst du, wie viele Sekunden du vorne oder hinten liegst.">i</span></span><label class="sw"><input type="checkbox" id="cGhost"></label></div>
+        <div class="srow"><span>Einseitiger Powermeter (Wert ×2) <span class="i" data-tip="Für Powermeter, die nur ein Bein messen (z. B. linke Kurbel oder ein Pedal) und dabei die halbe Leistung senden. Kurbeln verdoppelt dann den Wert – wie es andere Apps automatisch tun.">i</span></span><label class="sw"><input type="checkbox" id="cPMx2"></label></div>
+      </section>
+      <div class="actions"><button class="primary" id="meClose">Fertig</button></div>
+    </div>
+  </div>
   <!-- Dashboard -->
   <div class="overlay" id="dashDlg" style="display:none">
     <div class="card menu dash">
@@ -2478,7 +2487,7 @@ function onPMData(r) {
   if (r.power != null && settings.pmX2) r.power *= 2; // einseitiger Powermeter, der nur eine Seite sendet
   if (r.power != null) live.pmRaw = Math.max(0, r.power);
   if (r.bal != null) { live.pmBal = r.bal; live.pmBalLeft = r.balLeft; // ein Seitenwert von 0 oder 100 % bei Last = nur eine Seite misst
-    if (live.pmRaw > 60 && (r.bal < 3 || r.bal > 97) && !live.pmBalWarned && !settings.pmX2) { live.pmBalWarned = true; toast('Powermeter: Nur eine Seite liefert Werte. Bei einem zweiseitigen Powermeter Batterie und Verbindung der anderen Seite prüfen. Bei einem einseitigen im Menü unter „Über dich“ „Einseitiger Powermeter (Wert ×2)“ einschalten.', 12000); } }
+    if (live.pmRaw > 60 && (r.bal < 3 || r.bal > 97) && !live.pmBalWarned && !settings.pmX2) { live.pmBalWarned = true; toast('Powermeter: Nur eine Seite liefert Werte. Bei einem zweiseitigen Powermeter Batterie und Verbindung der anderen Seite prüfen. Bei einem einseitigen im Menü unter „Über mich“ „Einseitiger Powermeter (Wert ×2)“ einschalten.', 12000); } }
   if (!settings.powerMatch) return;
   if (r.power != null) { live.pmRaw = Math.max(0, r.power); live.power = live.pmRaw; live.lastData = Date.now(); }
   if (r.cadence != null) { live.cadence = r.cadence; live.pmHasCad = true; }
@@ -2912,7 +2921,7 @@ function tick() {
   pmHist.push([Date.now(), pmFresh() ? live.pmRaw : 0]); while (pmHist.length && pmHist[0][0] < Date.now() - 3000) pmHist.shift();
   if (pmFresh() && !settings.pmX2 && !live.pmHalfWarned && Date.now() - live.trainerLast < 2000) {
     const tA = avgHist(trainerHist), pA = avgHist(pmHist), q = tA > 90 ? pA / tA : 0;
-    if (q > .4 && q < .6) { live.pmHalfSince ||= Date.now(); if (Date.now() - live.pmHalfSince > 20000) { live.pmHalfWarned = true; settings.pmX2 = true; saveSettings(); const cb = $('#cPMx2'); if (cb) cb.checked = true; ride.samples.forEach(x => { if (x[7] != null) x[7] *= 2; }); pmHist.forEach(x => x[1] *= 2); if (live.pmRaw != null) live.pmRaw *= 2; toast('Einseitiger Powermeter erkannt (' + Math.round(pA) + ' statt ' + Math.round(tA) + ' W): Kurbeln verdoppelt ab jetzt die Powermeter-Werte. Abschalten im Menü unter „Über dich“.', 12000); } }
+    if (q > .4 && q < .6) { live.pmHalfSince ||= Date.now(); if (Date.now() - live.pmHalfSince > 20000) { live.pmHalfWarned = true; settings.pmX2 = true; saveSettings(); const cb = $('#cPMx2'); if (cb) cb.checked = true; ride.samples.forEach(x => { if (x[7] != null) x[7] *= 2; }); pmHist.forEach(x => x[1] *= 2); if (live.pmRaw != null) live.pmRaw *= 2; toast('Einseitiger Powermeter erkannt (' + Math.round(pA) + ' statt ' + Math.round(tA) + ' W): Kurbeln verdoppelt ab jetzt die Powermeter-Werte. Abschalten im Menü unter „Über mich“.', 12000); } }
     else live.pmHalfSince = 0;
   }
   checkPmDev();
@@ -4748,9 +4757,9 @@ function hrModel(rides, ftp, from = Date.now() - 42 * 864e5, to = Date.now()) {
   if (xs.length < 30) return null;
   const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
   let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
-  const b = sxy / sxx, a = my - b * mx, r = sxy / Math.sqrt(sxx * syy);
+  const r = sxy / Math.sqrt(sxx * syy), b = Math.sqrt(syy / sxx) * Math.sign(r), a = my - b * mx;
   if (!(b > 0) || r < .6 || Math.max(...xs) - Math.min(...xs) < ftp * .25) return null;
-  const map = (hm.v - a) / b, ftpP = (hm.v * .9 - a) / b;
+  const map = (hm.v - a) / b, ftpP = Math.min((hm.v * .88 - a) / b, ftp * 1.06);
   if (map < ftp * .8 || map > ftp * 2) return null;
   return { map: Math.round(map), ftp: Math.round(ftpP), hrMax: hm.v, hrOwn: hm.own, n, r };
 }
@@ -4782,7 +4791,7 @@ function ftpEstimate(rides, curFtp) {
   const hm = hrModel(rides, curFtp);
   if (hm) { const f = Math.max(hm.ftp, Math.round(lo0));
     return { ftp: f, level: 'Prognose', prog: true, map: hm.map, hrOwn: hm.hrOwn,
-      how: `Prognose aus Puls und Leistung der letzten 6 Wochen (${hm.n} Messpunkte, auch ERG): Bei ${Math.round(hm.hrMax * .9)} bpm (90 % deines Maximalpulses ${hm.hrMax}${hm.hrOwn ? '' : ', höchster Wert aus deinen Fahrten'}) fährst du rund ${hm.ftp} W – das ist etwa deine Schwelle. Gleiches Prinzip wie Garmin. Wird genauer mit Brustgurt und eingetragenem Maximalpuls (Menü → Über dich)${hm.hrOwn ? '' : ' – ohne ihn rechnet Kurbeln eher zu niedrig, deshalb gibt es dann nur „übernehmen“, wenn die Prognose höher ist'}.` }; }
+      how: `Prognose aus Puls und Leistung der letzten 6 Wochen (${hm.n} Messpunkte, auch ERG): Bei ${Math.round(hm.hrMax * .88)} bpm (88 % deines Maximalpulses ${hm.hrMax}${hm.hrOwn ? '' : ', höchster Wert aus deinen Fahrten'}) fährst du rund ${hm.ftp} W – das ist etwa deine Schwelle (höchstens 6 % über der eingetragenen FTP je Schritt). Gleiches Prinzip wie Garmin. Wird genauer mit Brustgurt und eingetragenem Maximalpuls (oben „Über mich“)${hm.hrOwn ? '' : ' – ohne ihn rechnet Kurbeln eher zu niedrig, deshalb gibt es dann nur „übernehmen“, wenn die Prognose höher ist'}.` }; }
   // 4) Untergrenze aus allen Fahrten inkl. ERG: was du nachweislich durchgehalten hast
   const all = {}; for (const r of recent) { const m = mmp(r.samples.map(s => s[1]), [300, 480, 720, 1200, 2400, 3600]); for (const k in m) all[k] = Math.max(all[k] || 0, m[k]); }
   const F = { 300: .8, 480: .86, 720: .9, 1200: .95, 2400: .98, 3600: 1 }; let lo = 0, lk = 0;
@@ -5577,11 +5586,13 @@ $('#btnHR').onclick = async () => {
 $('#btnDemo').onclick = () => { trainer?.close(); trainer = new DemoTrainer(); setStatus('trainer', 'on', 'Demo-Trainer'); toast('Demo-Modus: simulierter Fahrer. Unter Connections startet „Powermeter“ jetzt einen Demo-Powermeter.', 4500); };
 // Oben in der Leiste: ein neues Fenster ersetzt das offene, statt sich darüberzulegen
 $('header').addEventListener('click', e => {
-  const b = e.target.closest('#btnDash,#btnPlan,#btnHist,#btnSetup'); if (!b || ride.state === 'running') return;
-  ['setup', 'dashDlg', 'planDlg', 'history', 'calDlg', 'svDlg', 'garminDlg', 'stravaDlg'].forEach(id => { const o = document.getElementById(id); if (o) o.style.display = 'none'; });
+  const b = e.target.closest('#btnDash,#btnPlan,#btnHist,#btnSetup,#btnMe'); if (!b || ride.state === 'running') return;
+  ['setup', 'dashDlg', 'planDlg', 'history', 'meDlg', 'calDlg', 'svDlg', 'garminDlg', 'stravaDlg'].forEach(id => { const o = document.getElementById(id); if (o) o.style.display = 'none'; });
 }, true);
 $('#btnSetup').onclick = () => { if (ride.state === 'running' || ride.state === 'paused') { toast('Während der Fahrt nicht möglich – erst beenden.'); return; } $('#summary').style.display = 'none'; $('#setup').style.display = 'flex'; ride.state = 'idle'; ride.v = 0; refreshSetupInfo(); };
 $('#btnStart').onclick = startRide;
+$('#btnMe').onclick = () => { if (ride.state === 'running') return toast('Während der Fahrt nicht möglich – erst pausieren oder beenden.'); loadSetup(); $('#meDlg').style.display = 'flex'; };
+$('#meClose').onclick = () => { refreshSetupInfo(); $('#meDlg').style.display = 'none'; tipHide(); };
 $('#btnPause').onclick = pauseRide;
 $('#btnStop').onclick = stopRide;
 $('#btnSkip').onclick = () => { const wo = ride.workout; if (!wo || wo.manual || ride.woDone) return; const sa = segAt(wo, ride.elapsed + ride.wSkip); if (sa) { ride.wSkip += sa.rem + 0.01; controlTrainer(true); } };
@@ -5943,10 +5954,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const TOUR = [ // win: welches Fenster dafür offen ist (setup/dash/plan/hist/none), el: was markiert wird (wird in die Mitte gescrollt)
   { win: 'none', t: 'Willkommen bei Kurbeln', p: 'Indoor-Training auf echten Strecken – mit Workouts, Trainingsplänen, Coach und deinem Smart-Trainer. In zwei Minuten zeigen wir dir, wo alles ist.' },
   { win: 'none', el: '#btnConn', t: 'Geräte verbinden', p: 'Unter „Connections“ verbindest du Smart-Trainer, Powermeter und Pulsgurt per Bluetooth – außerdem Strava und Street View. Ohne Gerät probierst du alles im Demo-Modus aus.' },
-  { win: 'setup', el: '#btnSetup', t: 'Das Menü „Kurbeln“', p: 'Hier stellst du jede Fahrt zusammen: Strecke, Workout und deine Werte. Das Menü öffnet sich auch nach jeder Fahrt wieder.' },
+  { win: 'setup', t: 'Das Menü „Kurbeln“', p: 'Hier stellst du jede Fahrt zusammen: Strecke, Workout und deine Werte. Du kommst hierher über ein vorgeschlagenes Workout im Dashboard („Auswählen“) – und nach jeder Fahrt.' },
   { win: 'setup', el: '#rtTabs', t: 'Strecke wählen', p: 'Die Reiter sortieren die Strecken: Karlsruhe, Tübingen, Schwarzwald, Mallorca, Alpen, Klassiker und die Welt. Unter „Eigene“ lädst du GPX-Dateien oder holst Touren aus Strava.' },
   { win: 'setup', el: '#catRow', t: 'Workout wählen', p: 'Ein Workout gibt die Watt vor (ERG-Modus), ohne Workout folgt der Widerstand der Strecke. „Details“ zeigt den Ablauf, eine Kopie kannst du selbst bearbeiten.' },
-  { win: 'setup', el: '#iFtp', t: 'Deine Werte', p: 'FTP und Gewicht stimmen alle Workouts, Watt/kg und Tempo auf dich ab. FTP unbekannt? Fahr einmal den Rampentest.' },
+  { win: 'me', el: '#iFtp', t: 'Über mich', p: 'Oben unter „Über mich“: FTP und Gewicht stimmen alle Workouts, Watt/kg und Tempo auf dich ab. FTP unbekannt? Fahr einmal den Rampentest.' },
   { win: 'setup', el: '#btnStart', t: 'Los geht’s', p: 'Mit „Start“ bist du bereit – die Zeit läuft erst, wenn du in die Pedale trittst.' },
   { win: 'dash', el: '#dCoach', t: 'Dashboard: Heute empfohlen', p: 'Der Coach schaut auf deine letzten Fahrten, deine Form und deinen Plan und schlägt 2–3 passende Einheiten vor. „Auswählen“ übernimmt sie direkt.' },
   { win: 'dash', el: '#dGoal', t: 'Wochenziel & Kalender', p: 'Setz dir Stunden pro Woche als Ziel. Im Kalender siehst du jede Fahrt – ein Klick öffnet die Zusammenfassung.' },
@@ -5957,12 +5968,13 @@ const TOUR = [ // win: welches Fenster dafür offen ist (setup/dash/plan/hist/no
   { win: 'none', t: 'Viel Spaß!', p: 'Die Einführung findest du jederzeit wieder im Menü „Kurbeln“ unter „Einführung“.' },
 ];
 function tourWin(w) { // passendes Fenster öffnen, die anderen schließen
-  const ids = { setup: '#setup', dash: '#dashDlg', plan: '#planDlg', hist: '#history' };
+  const ids = { setup: '#setup', dash: '#dashDlg', plan: '#planDlg', hist: '#history', me: '#meDlg' };
   for (const k in ids) if (k !== w) { const e = $(ids[k]); if (e) e.style.display = 'none'; }
   if (w === 'setup') $('#setup').style.display = 'flex';
   if (w === 'dash' && $('#dashDlg').style.display !== 'flex') openDash();
   if (w === 'plan' && $('#planDlg').style.display !== 'flex') openPlan('list');
   if (w === 'hist' && $('#history').style.display !== 'flex') openHistory();
+  if (w === 'me') $('#meDlg').style.display = 'flex';
 }
 function startTour() {
   if (document.getElementById('tour')) return;
@@ -6010,8 +6022,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
     if (intent === 'workouts' || intent === 'routes') { setView('map'); $('#setup').style.display = 'flex'; setTimeout(() => (intent === 'workouts' ? $('#favRow') : $('#selRoute')).scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }
     if (intent === 'history') { setView('map'); $('#setup').style.display = 'none'; openHistory(); }
     if (intent === 'dash') { setView('map'); $('#setup').style.display = 'none'; openDash(); }
+    if (intent === 'me') { setView('map'); $('#setup').style.display = 'none'; loadSetup(); $('#meDlg').style.display = 'flex'; }
     if (intent === 'plan') { setView('map'); $('#setup').style.display = 'none'; openPlan(); }
-    if (intent === 'demo') { setView('map'); if (!trainer) $('#btnDemo').click(); if (ride.state !== 'running' && ride.state !== 'paused') startRide(); }
+    if (intent === 'demo') { setView('map'); if (!trainer) $('#btnDemo').click(); if (ride.state !== 'running' && ride.state !== 'paused') startRide(); applyLayout('3d', 'none', true); }
     else if (!LS.get('kurbel.tour', 0)) setTimeout(startTour, 400);
   }
   function enter(go) { intent = go || 'map'; if (!L || L.fail) { afterEnter(); return; } L.onEnter = afterEnter; if (L.p > 0.99) afterEnter(); else L.go(); }

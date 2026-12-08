@@ -75,7 +75,7 @@ Sie läuft in Chrome auf dem MacBook und wird über GitHub Pages veröffentlicht
 
 ## Testen
 
-- Versionsanzeige im Menü neben „Einführung“ (`.ver`, „Version 1.N“) bei jeder Veröffentlichung die Zahl hinter „1.“ um 1 hochzählen (seit 11.9 → 1.120, dann 1.121 …) – hilft bei Cache-Problemen. Die Tabellenzeilen „Seit …“ nutzen ab jetzt dieselbe Nummer.
+- Versionsanzeige im Menü neben „Einführung“ (`.ver`, „Version 1.N“) bei jeder Veröffentlichung die Zahl hinter „1.“ um 1 hochzählen (seit 11.9 → 1.20, dann 1.21, 1.22 …) – hilft bei Cache-Problemen. Die Tabellenzeilen „Seit …“ nutzen ab jetzt dieselbe Nummer.
 - Kontrast: alle Texte/Knöpfe in allen Ansichten mindestens 4,5:1 (auch im Hover-Zustand). Text auf Lime immer `--onacc`.
 
 Playwright (Chromium) gegen die lokale Datei oder `python3 -m http.server`:

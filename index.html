@@ -1496,7 +1496,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.8</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.9</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2340,6 +2340,17 @@ let importedWorkouts = LS.get('kurbel.workouts', []);
 let folderWorkouts = [];
 // HIT-Reiter aufgelöst: kurze VO2max-Intervalle in die VO2max-Unterordner, anaerobe in Z6–7
 [['i3030', 'VO2max', '30/30'], ['i4020', 'VO2max', '40/20'], ['ronn', 'VO2max', '30/15'], ['i1515', 'VO2max', null], ['tabata', 'Sprint', null], ['i6x1', 'Sprint', null]].forEach(([id, c, sub]) => { const w = BUILTIN_WORKOUTS.find(x => x.id === id); if (w) { w.cat = c; if (sub) w.sub = sub; } });
+// Unterordner je Zone nach Art des Trainings (nicht nach Herkunft); erste passende Regel gewinnt, letzte ist der Standard
+const WO_SUBS = {
+  'Zone 2': [['Technik & Trittfrequenz', /motor skills|one-legged|cadence skills|technique/i], ['Mit Sprints', /sprint|fatmax time|20sec fatmax|accelerat|neuromuscular|torque/i], ['Variationen', /pyrami|progressiv|tempo/i], ['Lang (ab 2,5 h)', w => w.segs.reduce((a, x) => a + (x.dur || 0), 0) >= 9000], ['Gleichmäßig', /./]],
+  'Tempo & Sweet Spot': [['Kraftausdauer', /kraftausdauer|k3|kra\b|strength endurance|ka3/i], ['Laktat-Abbau', /lactate|\blc\b|race-winning/i], ['Sweet Spot', /sweet spot|swsp|\bss/i], ['Tempo & Fatmax', /./]],
+  'Schwelle': [['Over-Under', /over.?under|\bou\b/i], ['Mit Antritten', /antritt|burst|spike/i], ['Am Berg & Ausdauer', /uphill|climb|hill|durability/i], ['Treppe & Progressiv', /dec\b|hitdec|hitinc|treppe|stair|progressiv|ladder|pyrami/i], ['Konstant', /./]],
+  'VO2max': [['Mix', w => /^vo2mix_/.test(w.id)], ['30/15', /30\/15/], ['40/20', /40\/20/], ['30/30', /30\/30/], ['Kurz-Intervalle', /15\/15|1\/1 min/i], ['Lange Intervalle', /./]],
+  'Sprint': [['Anaerob', /tabata|anaerob|15\/45/i], ['Sprints', /./]],
+  'Test': [['FTP-Tests', /test/i], ['Rennvorbereitung', /prim|immediate|race day|final race/i], ['Langdistanz-Tempo', /./]],
+};
+for (const w of BUILTIN_WORKOUTS) { const rules = WO_SUBS[w.cat]; if (!rules) continue; const t = w.id + ' ' + w.name; w.sub = rules.find(([, r]) => typeof r === 'function' ? r(w) : r.test(t))[0]; }
+const WO_SUB_ORDER = { 'Zone 2': ['Gleichmäßig', 'Variationen', 'Mit Sprints', 'Technik & Trittfrequenz', 'Lang (ab 2,5 h)'], 'Tempo & Sweet Spot': ['Tempo & Fatmax', 'Sweet Spot', 'Kraftausdauer', 'Laktat-Abbau'], 'Schwelle': ['Konstant', 'Treppe & Progressiv', 'Over-Under', 'Mit Antritten', 'Am Berg & Ausdauer'], 'VO2max': ['Lange Intervalle', '30/15', '40/20', '30/30', 'Mix', 'Kurz-Intervalle'] };
 const allWorkouts = () => BUILTIN_WORKOUTS.concat(importedWorkouts, folderWorkouts);
 const woCat = w => w.cat || (w.folder ? 'Ordner' : 'Eigene');
 const woCats = () => [...(typeof plan !== 'undefined' && plan && planNext() ? ['Plan'] : []), 'Beliebt', ...WO_CATS, ...[...new Set(importedWorkouts.concat(folderWorkouts).map(woCat))], 'Frei'].filter(c => ['Plan', 'Beliebt', 'Frei'].includes(c) || allWorkouts().some(w => woCat(w) === c));
@@ -5067,9 +5078,9 @@ function fillSelects() {
   const zoneCat = !['Plan', 'Frei', 'Beliebt'].includes(settings.woCat);
   $('#subRow').style.display = zoneCat ? '' : 'none';
   if (zoneCat) {
-    const named = [...new Set(list.filter(w => w.sub).map(w => w.sub))];
-    const subs = ['Alle', ...(named.length && list.some(w => !w.sub && !w.lib) ? ['Klassisch'] : []), ...named, ...(list.some(w => w.lib) && list.some(w => !w.lib) ? ['Bibliothek'] : [])];
-    const inSub = (w, x) => x === 'Alle' || (x === 'Bibliothek' ? w.lib : x === 'Klassisch' ? !w.sub && !w.lib : w.sub === x);
+    const order = WO_SUB_ORDER[settings.woCat] || (WO_SUBS[settings.woCat] || []).map(r => r[0]), named = order.filter(x => list.some(w => w.sub === x));
+    const subs = named.length > 1 ? ['Alle', ...named] : ['Alle'];
+    const inSub = (w, x) => x === 'Alle' || w.sub === x;
     const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : 'Alle';
     const SORTS = { dur: 'Dauer', tss: 'Belastung', name: 'Name' }, so = SORTS[settings.woSort] ? settings.woSort : 'dur';
     $('#subRow').innerHTML = (subs.length > 1 ? subs.map(x => `<button class="${x === sel && !libQ ? 'on' : ''}" data-sub="${esc(x)}">${esc(x)}<small>${list.filter(w => inSub(w, x)).length}</small></button>`).join('') : '') +

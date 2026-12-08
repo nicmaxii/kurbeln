@@ -412,6 +412,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 /* Workout-Kategorien */
 #catRow.ccats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .dtip{background:var(--s2)!important;border:1px solid var(--ln);box-shadow:0 8px 24px rgba(0,0,0,.5)!important}.dtip,.dtip div{color:var(--tx2)!important}.dtip b{color:var(--tx)!important}
+.ccats .cz{font-family:var(--numfont);font-size:11px;opacity:.7;margin-right:5px}
 .subcats{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:2px 0 14px;border-bottom:1px solid var(--ln)}
 #libQ{margin:0 0 6px auto;width:240px;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}#libQ:focus{outline:none;border-color:var(--acc)}.subcats button{border-radius:0;padding:10px 14px 9px;font-size:15px;font-weight:500;background:transparent;color:var(--tx2);border:0;border-bottom:2px solid transparent;margin-bottom:-1px}
 .subcats button small{font-family:var(--numfont);font-size:11px;color:var(--tx2);margin-left:6px}.subcats button:hover{color:var(--tx)}.subcats button.on,#setup .subcats button.on{background:transparent!important;color:var(--tx)!important;border-bottom-color:var(--acc)!important}
@@ -1473,7 +1474,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.5</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.6</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2176,12 +2177,20 @@ const LIB = [
   ['LIT', 'LIT - 6h', 360, '360m@65'],
 ];
 const LIB_CATS = ['Bibliothek'];
+// Hauptzone eines Workouts (kurze VO2max-Intervalle wie 30/30 bei 125 % zählen zu Z5): höchste Zone, in der mindestens 30 % der harten Zeit (ab Z3) liegen; kaum harte Zeit → Z1–2
+function libZone(segs) {
+  const z = q => q < .56 ? 1 : q < .76 ? 2 : q < .91 ? 3 : q < 1.06 ? 4 : q < 1.31 ? 5 : 6, t = [0, 0, 0, 0, 0, 0, 0]; let tot = 0;
+  for (const s of segs) { if (s.free) continue; const d = s.dur || 0; tot += d; t[z((s.p0 + s.p1) / 2)] += d; }
+  const hard = t[3] + t[4] + t[5] + t[6]; if (hard < tot * .08) return 'Z1–2';
+  for (let k = 6; k >= 3; k--) { let a = 0; for (let j = k; j <= 6; j++) a += t[j]; if (a >= hard * .3) return k === 6 ? 'Z6–7' : 'Z' + k; }
+  return 'Z3';
+}
 const libDesc = segs => { const hi = segs.filter(s => !s.free && Math.max(s.p0, s.p1) >= .84).reduce((a, s) => a + s.dur, 0); return hi ? Math.round(hi / 60) + ' min im Bereich Sweet Spot und härter' : 'Gleichmäßig in der Grundlage'; };
 const LIB_WORKOUTS = LIB.map(([c, name, T, spec, d]) => {
   const segs = libParse(spec), rest = T * 60 - segs.reduce((a, s) => a + (s.dur || 0), 0), f = segs.find(s => s.dur == null);
   if (f) f.dur = Math.max(0, rest);
   const ok = segs.filter(s => s.dur > 0);
-  return Object.assign(wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), 'Bibliothek', name, d || libDesc(ok), ok), { sub: c });
+  return Object.assign(wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), 'Bibliothek', name, d || libDesc(ok), ok), { sub: c === 'Rennen' ? 'Rennen & Tests' : libZone(ok) });
 });
 // ---------- VO2max-Progressionen: Stufen von leicht nach schwer (Unterordner in „VO2max“) ----------
 // Intervall-Serien: [Serien, Wiederholungen]; lange Intervalle: [Anzahl, Minuten, % FTP, Pause min]
@@ -2231,8 +2240,12 @@ const MIX_WORKOUTS = MIX.map(([id, name, sets, d]) => {
   const w = wk('vo2' + id, 'VO2max', name, d + ' ' + sets.map(([k, n]) => k === 'Wechsel' ? `${n}× (30/30, 30/15, 40/20)` : `${n}× ${k}`).join(', ') + ` (je 120 % / 50 %, 40 s @ 118 %), ${pause} min Pause – ${Math.round(hard / 60)} min hart.`, segs);
   w.sub = 'Mix'; return w;
 });
-const WO_CATS = ['Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'HIT', 'Sprint', 'Erholung', 'Test', ...LIB_CATS];
-const WO_CAT_TIP = { 'Zone 2': 'Grundlage: lange, ruhig – baut Ausdauer und Fettstoffwechsel auf (60–75 % FTP)', 'Tempo & Sweet Spot': 'Zügig, aber gut machbar – viel Trainingseffekt pro Minute (76–93 % FTP)', 'Schwelle': 'Rund um die FTP – hebt deine Dauerleistung (95–105 % FTP)', 'VO2max': 'Harte 2–8-Minuten-Intervalle – hebt die maximale Sauerstoffaufnahme (106–120 % FTP)', 'HIT': 'Kurze, sehr harte Intervalle mit kurzen Pausen (30/30, 40/20, Tabata …)', 'Sprint': 'Maximale Kurzzeit-Leistung – mit langen Pausen', 'Erholung': 'Locker kurbeln, Beine lockern (< 55 % FTP)', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek': 'Deine Workouts aus der Trainings-App: LIT (lange Grundlage), MIT (Fatmax, Sweet Spot, Kraftausdauer), HIT (Intervalle, Laktat-Abbau) und Rennen' };
+const WO_CATS = ['Erholung', 'Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'Sprint', 'Test', ...LIB_CATS];
+// Reiter nach Trainingszonen (Coggan, % FTP): interne Namen bleiben, angezeigt wird Zone + Name
+const CAT_ZONE = { 'Erholung': ['Z1', 'Erholung'], 'Zone 2': ['Z2', 'Grundlage'], 'Tempo & Sweet Spot': ['Z3', 'Tempo & Sweet Spot'], 'Schwelle': ['Z4', 'Schwelle'], 'VO2max': ['Z5', 'VO2max'], 'Sprint': ['Z6–7', 'Anaerob & Sprint'] };
+const catLbl = c => CAT_ZONE[c] ? CAT_ZONE[c][0] + ' ' + CAT_ZONE[c][1] : c;
+const catLblHtml = c => CAT_ZONE[c] ? `<span class="cz">${CAT_ZONE[c][0]}</span>${esc(CAT_ZONE[c][1])}` : esc(c);
+const WO_CAT_TIP = { 'Zone 2': 'Zone 2 Grundlage (56–75 % FTP): lange und ruhig – mehr Mitochondrien, besserer Fettstoffwechsel, Basis für alles andere', 'Tempo & Sweet Spot': 'Zone 3 Tempo (76–90 % FTP), Sweet Spot 88–94 %: zügig, aber lange machbar – hebt die Dauerleistung mit wenig Ermüdung', 'Schwelle': 'Zone 4 Schwelle (91–105 % FTP): Blöcke von 6–30 min rund um die FTP – schiebt die Laktatschwelle nach oben', 'VO2max': 'Zone 5 VO2max (106–120 % FTP): Ziel ist möglichst viel Zeit nahe der maximalen Sauerstoffaufnahme. Lange Intervalle (3–5 min) oder kurze mit kurzer Pause (30/15, 40/20, 30/30) – die kurzen bringen bei gleicher Anstrengung oft mehr Zeit im Bereich über 90 % VO2max (Rønnestad)', 'Sprint': 'Zone 6–7 (über 120 % FTP): Anaerobe Kapazität (30 s – 2 min, z. B. Tabata, 6×1 min) und Sprints – mit langen Pausen', 'Erholung': 'Zone 1 Erholung (unter 55 % FTP): locker kurbeln, Beine lockern', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek': 'Deine Workouts aus der Trainings-App, nach Hauptzone sortiert (Z1–2 bis Z6–7) plus Rennen & Tests' };
 const FAV_WORKOUTS = [
   fav('z2_60', 'Zone 2 · 1 h', 'Rampe 10 min, 45 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 2700, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
   fav('z2_90', 'Zone 2 · 1,5 h', 'Rampe 10 min, 75 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 4500, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
@@ -2302,6 +2315,8 @@ const BUILTIN_WORKOUTS = [
 { const k = BUILTIN_WORKOUTS.find(w => w.id === 'k3'); let t = 0; k.texts = []; k.segs.forEach(x => { if (x.dur === 360 && x.p0 === .85) k.texts.push({ t, msg: 'Trittfrequenz runter auf 55–60 U/min, sitzen bleiben, Oberkörper ruhig' }); t += x.dur; }); }
 let importedWorkouts = LS.get('kurbel.workouts', []);
 let folderWorkouts = [];
+// HIT-Reiter aufgelöst: kurze VO2max-Intervalle in die VO2max-Unterordner, anaerobe in Z6–7
+[['i3030', 'VO2max', '30/30'], ['i4020', 'VO2max', '40/20'], ['ronn', 'VO2max', '30/15'], ['i1515', 'VO2max', null], ['tabata', 'Sprint', null], ['i6x1', 'Sprint', null]].forEach(([id, c, sub]) => { const w = BUILTIN_WORKOUTS.find(x => x.id === id); if (w) { w.cat = c; if (sub) w.sub = sub; } });
 const allWorkouts = () => BUILTIN_WORKOUTS.concat(importedWorkouts, folderWorkouts);
 const woCat = w => w.cat || (w.folder ? 'Ordner' : 'Eigene');
 const woCats = () => [...(typeof plan !== 'undefined' && plan && planNext() ? ['Plan'] : []), 'Beliebt', ...WO_CATS, ...[...new Set(importedWorkouts.concat(folderWorkouts).map(woCat))], 'Frei'].filter(c => ['Plan', 'Beliebt', 'Frei'].includes(c) || allWorkouts().some(w => woCat(w) === c));
@@ -5011,11 +5026,11 @@ function fillSelects() {
   $('#selRoute').value = route.id;
   const wo = w => `<option value="${w.id}">${esc(w.name)} · ${fmtT(woTotal(w))}</option>`;
   $('#selWorkout').innerHTML = og('Ohne Workout', ['<option value="none">Kein Workout – freie Fahrt</option>', '<option value="manual">Fester Wattwert (ERG)</option>']) +
-    woCats().filter(c => c !== 'Beliebt').map(c => og(c, allWorkouts().filter(w => woCat(w) === c).map(wo))).join('') + og('Trainingsplan', PLAN_WORKOUTS.filter(w => !w.off).map(wo));
+    woCats().filter(c => c !== 'Beliebt').map(c => og(catLbl(c), allWorkouts().filter(w => woCat(w) === c).map(wo))).join('') + og('Trainingsplan', PLAN_WORKOUTS.filter(w => !w.off).map(wo));
   $('#selWorkout').value = workoutById(settings.workoutId) || settings.workoutId === 'none' ? settings.workoutId : 'none';
   const cats = woCats(), cur = workoutById(settings.workoutId);
   if (!cats.includes(settings.woCat)) settings.woCat = cats.includes('Plan') ? 'Plan' : cur && !cur.fav ? woCat(cur) : 'Beliebt';
-  $('#catRow').innerHTML = cats.map(c => `<button class="${c === settings.woCat ? 'on' : ''}" data-cat="${esc(c)}" style="--cc:${catColor(c)}" title="${esc(WO_CAT_TIP[c] || { Plan: 'Die Einheiten dieser Woche aus deinem Trainingsplan', Beliebt: 'Die meistgenutzten Workouts', Frei: 'Ohne Workout fahren' }[c] || '')}"><i class="cdot"></i>${esc(c === 'Plan' ? 'Mein Plan' : c)}</button>`).join('');
+  $('#catRow').innerHTML = cats.map(c => `<button class="${c === settings.woCat ? 'on' : ''}" data-cat="${esc(c)}" style="--cc:${catColor(c)}" title="${esc(WO_CAT_TIP[c] || { Plan: 'Die Einheiten dieser Woche aus deinem Trainingsplan', Beliebt: 'Die meistgenutzten Workouts', Frei: 'Ohne Workout fahren' }[c] || '')}"><i class="cdot"></i>${c === 'Plan' ? 'Mein Plan' : catLblHtml(c)}</button>`).join('');
   $('#catRow').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { settings.woCat = b.dataset.cat; saveSettings(); fillSelects(); });
   let list;
   if (settings.woCat === 'Plan') { const n = planNext(), P = planDef(); list = P.w[n.w].map((id, i) => workoutById(id) && Object.assign({}, workoutById(id), { _plan: { w: n.w, i, done: !!plan.done[n.w + '-' + i], next: n.i === i } })).filter(w => w && !w.off); }
@@ -5023,7 +5038,7 @@ function fillSelects() {
   else if (settings.woCat === 'Beliebt') list = FAV_WORKOUTS;
   else list = allWorkouts().filter(w => woCat(w) === settings.woCat);
   // Unterordner (z. B. VO2max: Klassisch, 30/15, 40/20, 30/30, 4–5 min)
-  const subs = list.some(w => w.sub) ? [...(list.some(w => !w.sub) ? ['Klassisch'] : []), ...[...new Set(list.filter(w => w.sub).map(w => w.sub))].sort((x, y) => { const o = ['LIT', 'MIT', 'HIT', 'Rennen'], i = o.indexOf(x), j = o.indexOf(y); return i < 0 || j < 0 ? 0 : i - j; })] : [];
+  const subs = list.some(w => w.sub) ? [...(list.some(w => !w.sub) ? ['Klassisch'] : []), ...[...new Set(list.filter(w => w.sub).map(w => w.sub))].sort((x, y) => { const o = ['Z1–2', 'Z3', 'Z4', 'Z5', 'Z6–7', 'Rennen & Tests'], i = o.indexOf(x), j = o.indexOf(y); return i < 0 || j < 0 ? 0 : i - j; })] : [];
   $('#subRow').style.display = subs.length ? '' : 'none';
   if (subs.length) {
     const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : subs[0];

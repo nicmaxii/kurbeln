@@ -412,7 +412,8 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 /* Workout-Kategorien */
 #catRow.ccats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .dtip{background:var(--s2)!important;border:1px solid var(--ln);box-shadow:0 8px 24px rgba(0,0,0,.5)!important}.dtip,.dtip div{color:var(--tx2)!important}.dtip b{color:var(--tx)!important}
-.subcats{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.subcats button{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;background:transparent;color:var(--tx2);border:1px solid var(--ln)}.subcats button:hover{color:var(--tx)}.subcats button.on,#setup .subcats button.on{background:var(--sel)!important;color:var(--onsel)!important;border-color:var(--sel)!important}
+.subcats{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+#libQ{margin-left:auto;width:240px;max-width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}#libQ:focus{outline:none;border-color:var(--acc)}.subcats button{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500;background:transparent;color:var(--tx2);border:1px solid var(--ln)}.subcats button:hover{color:var(--tx)}.subcats button.on,#setup .subcats button.on{background:var(--sel)!important;color:var(--onsel)!important;border-color:var(--sel)!important}
 .ccats button{border:0;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;background:var(--s1);color:var(--tx);display:flex;align-items:center;gap:6px;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--cc) 35%,#fff),0 1px 2px rgba(0,0,0,.05);transition:transform .1s}
 .ccats button:hover{transform:translateY(-2px)}
 .ccats button.on{background:var(--cc);color:var(--onacc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
@@ -1471,7 +1472,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.2</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.3</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -5001,6 +5002,7 @@ function renderDayForm(wo) {
 }
 // ---------- Setup-UI ----------
 const esc = t => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+let libQ = '';
 function fillSelects() {
   const og = (label, items) => items.length ? `<optgroup label="${esc(label)}">${items.join('')}</optgroup>` : '';
   const ro = r => `<option value="${r.id}">${esc(r.name)}</option>`;
@@ -5025,11 +5027,17 @@ function fillSelects() {
   if (subs.length) {
     const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : subs[0];
     $('#subRow').innerHTML = subs.map(x => `<button class="${x === sel ? 'on' : ''}" data-sub="${esc(x)}">${esc(x)}</button>`).join('');
-    $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { settings.woSub = Object.assign({}, settings.woSub, { [settings.woCat]: b.dataset.sub }); saveSettings(); fillSelects(); });
-    list = list.filter(w => (w.sub || 'Klassisch') === sel);
+    $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { libQ = ''; settings.woSub = Object.assign({}, settings.woSub, { [settings.woCat]: b.dataset.sub }); saveSettings(); fillSelects(); });
+    const qw = settings.woCat === 'Bibliothek' ? libQ.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    if (qw.length) { list = list.filter(w => { const t = (w.name + ' ' + (w.desc || '') + ' ' + (w.sub || '')).toLowerCase(); return qw.every(q => t.includes(q)); }); $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.classList.remove('on')); }
+    else list = list.filter(w => (w.sub || 'Klassisch') === sel);
   }
-  if (settings.woCat === 'Bibliothek') list = list.slice().sort((x, y) => woTotal(x) - woTotal(y));
-  $('#favRow').innerHTML = renderWoCards(list);
+  if (settings.woCat === 'Bibliothek') {
+    $('#subRow').insertAdjacentHTML('beforeend', `<input id="libQ" type="search" placeholder="In der Bibliothek suchen" value="${esc(libQ)}" aria-label="Bibliothek durchsuchen">`);
+    $('#libQ').oninput = e => { libQ = e.target.value; fillSelects(); const q = $('#libQ'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); };
+    list = list.slice().sort((x, y) => woTotal(x) - woTotal(y));
+  }
+  $('#favRow').innerHTML = !list.length && libQ && settings.woCat === 'Bibliothek' ? `<p class="sub" style="grid-column:1/-1">Nichts gefunden für „${esc(libQ)}“.</p>` : renderWoCards(list);
   $('#favRow').querySelectorAll('[data-fav]').forEach(b => b.onclick = e => e.target.closest('[data-det]') ? openWoView(b.dataset.fav) : pickWorkout(b.dataset.fav));
   renderRouteCards(); renderPlanBanner();
 }

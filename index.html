@@ -413,6 +413,26 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 #catRow.ccats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .dtip{background:var(--s2)!important;border:1px solid var(--ln);box-shadow:0 8px 24px rgba(0,0,0,.5)!important}.dtip,.dtip div{color:var(--tx2)!important}.dtip b{color:var(--tx)!important}
 .ccats .cz{font-family:var(--numfont);font-size:11px;opacity:.7;margin-right:5px}
+/* Listenansicht für Strecken und Workouts (body.lv, settings.listView) */
+.vtog{margin-left:auto;display:flex;gap:2px;border:1px solid var(--ln);border-radius:999px;padding:2px}
+.vtog button{background:transparent!important;border:0!important;border-radius:999px!important;width:30px;height:26px;padding:0!important;display:grid;place-items:center;color:var(--tx2)!important;box-shadow:none!important}
+.vtog button:hover{color:var(--tx)!important}.vtog button.on{background:var(--s2)!important;color:var(--tx)!important}
+.vtog svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+body.lv #rtCards{flex-direction:column;gap:0;overflow-x:hidden;overflow-y:auto;max-height:340px;scroll-snap-type:none;padding:0}
+body.lv #setup .rcard{flex:none!important;display:grid!important;grid-template-columns:110px minmax(0,1fr) 150px 170px;grid-template-areas:'prof name stats tags';align-items:center;gap:14px;padding:6px 10px!important;border-radius:10px!important;border:1px solid transparent!important;border-bottom-color:var(--ln)!important;background:transparent!important}
+body.lv #setup .rcard:hover{background:var(--s1)!important}body.lv #setup .rcard.on{border-color:var(--acc)!important;box-shadow:none}
+body.lv #setup .rprof{grid-area:prof;height:28px;border:0;background:none}body.lv #setup .rname{grid-area:name;padding:0;font-size:14.5px}
+body.lv #setup .rstats{grid-area:stats;padding:0}body.lv #setup .rtags{grid-area:tags;padding:0}
+body.lv #setup .rcard.add{display:flex!important;gap:10px;justify-content:flex-start;padding:10px!important}body.lv #setup .rcard.add .addIcon{font-size:20px}body.lv #setup .rcard.add .sub{padding:0}
+body.lv #setup .wgrid{grid-template-columns:1fr;gap:0}
+body.lv #setup .wcard{display:grid!important;grid-template-columns:130px minmax(0,1fr) auto 230px 70px;grid-template-areas:'prof name plan meta det';align-items:center;gap:14px;padding:6px 10px!important;border-radius:10px!important;border:1px solid transparent!important;border-bottom-color:var(--ln)!important;background:transparent!important}
+body.lv #setup .wcard:hover{background:var(--s1)!important}body.lv #setup .wcard.on{border-color:var(--acc)!important;box-shadow:none}
+body.lv #setup .wprof{grid-area:prof;height:24px}body.lv #setup .wname{grid-area:name;font-size:14.5px}body.lv #setup .wplan{grid-area:plan;position:static}
+body.lv #setup .wmeta{grid-area:meta;flex-wrap:nowrap}body.lv #setup .wdet{grid-area:det;position:static;justify-self:end}
+body.lv #setup .wcard.free{grid-template-columns:minmax(0,1fr) 2fr;grid-template-areas:'name meta'}
+@media (max-width:760px){body.lv #setup .rcard{grid-template-columns:80px minmax(0,1fr);grid-template-areas:'prof name' 'prof stats'}body.lv #setup .rtags{display:none}
+  #subRow .subTools{width:100%;margin-left:0}#libQ{flex:1;width:auto;min-width:0}
+  body.lv #setup .wcard{grid-template-columns:80px minmax(0,1fr) auto;grid-template-areas:'prof name det' 'prof meta det'}body.lv #setup .wplan{display:none}}
 .subcats{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin:2px 0 14px;border-bottom:1px solid var(--ln)}
 #subRow .subTools{margin:0 0 6px auto;display:flex;gap:8px;align-items:center}
 #woSort{width:auto!important;min-width:0;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--s1);color:var(--tx);font:inherit;font-size:13px}
@@ -621,8 +641,8 @@ body,#landing,#setup .card.menu,#planDlg .card.menu,#calDlg .card,#dashDlg .card
 body:not(.riding) footer,body:not(.riding) #viewSeg,body:not(.riding) #btnPip{display:none!important}
 @media (min-width:761px){
   #setup .card.menu,#planDlg .card.menu,#history .card{width:min(1440px,100%)}
-  #setup .rcard{flex-basis:250px!important}#setup .rprof{height:100px}#setup .rname{font-size:17px}#setup .rstats{font-size:13.5px}
-  #setup .wgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}#setup .wprof{height:56px}#setup .wname{font-size:16.5px}
+  #setup .rcard{flex-basis:200px!important}#setup .rprof{height:64px}#setup .rname{font-size:15px}#setup .rstats{font-size:12.5px}
+  #setup .wgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}#setup .wprof{height:40px}#setup .wname{font-size:14.5px}
   #setup .planBanner{padding:18px 22px}#setup .pbText b{font-size:19px}
   #setup .sec .sh h3{font-size:20px!important}
 }
@@ -1476,13 +1496,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.7</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.8</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
 
       <section class="sec">
-        <div class="sh"><span class="step">1</span><h3>Strecke</h3><span class="i" data-tip="Deine komoot-Touren ab Karlsruhe oder eigene GPX-Dateien. GPX-Dateien kannst du auch einfach aufs Fenster ziehen.">i</span></div>
+        <div class="sh"><span class="step">1</span><h3>Strecke</h3><span class="i" data-tip="Deine komoot-Touren ab Karlsruhe oder eigene GPX-Dateien. GPX-Dateien kannst du auch einfach aufs Fenster ziehen.">i</span><span class="vtog" aria-label="Ansicht"><button data-lv="0" title="Kacheln" aria-label="Kacheln"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="1" title="Liste" aria-label="Liste"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button></span></div>
         <div class="ptabs" id="rtTabs"></div>
         <div class="rcards" id="rtCards"></div>
         <div class="inline" style="display:none">
@@ -1494,7 +1514,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </section>
 
       <section class="sec">
-        <div class="sh"><span class="step">2</span><h3>Workout</h3><span class="i" data-tip="Wähle ein Workout oder fahr frei. Die Prozentwerte beziehen sich auf deine FTP. Mit „Bearbeiten“ ändern oder ein eigenes bauen.">i</span></div>
+        <div class="sh"><span class="step">2</span><h3>Workout</h3><span class="i" data-tip="Wähle ein Workout oder fahr frei. Die Prozentwerte beziehen sich auf deine FTP. Mit „Bearbeiten“ ändern oder ein eigenes bauen.">i</span><span class="vtog" aria-label="Ansicht"><button data-lv="0" title="Kacheln" aria-label="Kacheln"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></button><button data-lv="1" title="Liste" aria-label="Liste"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button></span></div>
         <div id="catRow" class="ccats"></div><div id="subRow" class="subcats" style="display:none"></div>
         <div id="favRow" class="wgrid"></div>
         <div class="inline wtools">
@@ -5022,7 +5042,10 @@ function renderDayForm(wo) {
 // ---------- Setup-UI ----------
 const esc = t => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 let libQ = '';
+const applyLv = () => { document.body.classList.toggle('lv', !!settings.listView); document.querySelectorAll('.vtog [data-lv]').forEach(b => b.classList.toggle('on', +b.dataset.lv === (settings.listView ? 1 : 0))); };
+document.addEventListener('click', e => { const b = e.target.closest?.('.vtog [data-lv]'); if (!b) return; settings.listView = b.dataset.lv === '1'; saveSettings(); applyLv(); $('#setup .rcard.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 function fillSelects() {
+  applyLv();
   const og = (label, items) => items.length ? `<optgroup label="${esc(label)}">${items.join('')}</optgroup>` : '';
   const ro = r => `<option value="${r.id}">${esc(r.name)}</option>`;
   $('#selRoute').innerHTML = og('Karlsruhe · deine komoot-Touren', kaRoutes.filter(r => r.id.startsWith('ka_')).map(ro)) + og('Tübingen', kaRoutes.filter(r => r.id.startsWith('tu_')).map(ro)) + og('Schwarzwald', kaRoutes.filter(r => r.id.startsWith('fr_')).map(ro)) + og('Mallorca', kaRoutes.filter(r => rtTabOf(r) === 'ma').map(ro)) + og('Alpen', kaRoutes.filter(r => rtTabOf(r) === 'al').map(ro)) + og('Klassiker', kaRoutes.filter(r => rtTabOf(r) === 'pro').map(ro)) + og('Welt', kaRoutes.filter(r => rtTabOf(r) === 'wo').map(ro)) + og('Berlin', kaRoutes.filter(r => r.id.startsWith('be_')).map(ro)) + og('Profi-Klassiker', proRoutes.map(ro)) + og('Importiert', importedRoutes.map(ro)) + og('Aus deinem Ordner', folderRoutes.map(ro));

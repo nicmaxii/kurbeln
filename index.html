@@ -109,7 +109,7 @@ body:has(.overlay[style*="flex"]) #toast{top:auto;bottom:110px}
 #stage[data-side="2d"] #mapBox{left:var(--split,50%);z-index:2;border-left:2px solid #000}
 #splitBar{display:none;position:absolute;top:0;bottom:0;left:calc(var(--split,50%) - 6px);width:12px;z-index:4;cursor:col-resize}#splitBar::after{content:"";position:absolute;left:4px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--tx2);opacity:.7}#splitBar:hover::after{background:var(--acc);opacity:1}
 #stage.split #splitBar{display:block}
-#stage.no2d #mapBox{visibility:hidden}#stage.no2d #btnHeadUp,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnZoomRoute,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnFollow{display:none!important}
+body:not(.riding) #btnFollow{display:none!important}.rstats .rsv{flex-basis:100%;font-size:11px;color:var(--tx2)}#stage.no2d #mapBox{visibility:hidden}#stage.no2d #btnHeadUp,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnZoomRoute,#stage.no2d:not([data-main="3d"]):not([data-side="3d"]) #btnFollow{display:none!important}
 #stage.split #mapTools{right:calc(100% - var(--split,50%) + 12px);bottom:90px}
 #stage.split #controls{left:calc(var(--split,50%) / 2);flex-wrap:wrap;justify-content:center;max-width:calc(var(--split,50%) - 24px)}
 #viewPick{display:none;position:absolute;right:calc(100% + 8px);bottom:0;width:300px;background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.4)}#viewPick.open{display:flex}#viewPick small{color:var(--tx2);font-size:12px}#viewPick .subcats{margin:0 0 6px}#viewPick .vswap{align-self:flex-start}
@@ -156,9 +156,9 @@ details summary{cursor:pointer;color:#8ab4ff;font-size:13px;margin-top:6px}
 #wbox .bar{height:6px;background:#2d3642;border-radius:3px;margin:6px 0;overflow:hidden}
 #wbox .bar div{height:100%;background:var(--accent);width:0}
 #wbox .sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-#wbox .wcount{font-size:12px;font-weight:500;color:var(--tx2);letter-spacing:.02em;margin-bottom:2px}#wbox .wcount b{color:var(--acc);font-family:var(--numfont);font-weight:500}#wbox .wcount span{color:var(--tx2);font-weight:500}
+#wbox .wcount{font-size:15px;font-weight:500;color:var(--tx2);letter-spacing:.02em;margin-bottom:2px}#wbox .wcount b{color:var(--acc);font-family:var(--numfont);font-weight:500}#wbox .wcount span{color:var(--tx2);font-weight:500}
 #wbox .wlast{color:var(--tx)}#wbox .wlast:empty{display:none}
-.upList{width:0;min-width:100%;box-sizing:border-box;align-self:stretch;max-height:calc(100vh - 340px);overflow:hidden;padding:10px 12px!important;display:flex;flex-direction:column;gap:4px}.upList h4{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
+.upList{width:0;min-width:100%;box-sizing:border-box;align-self:stretch;max-height:calc(100vh - 420px);overflow:hidden;padding:10px 12px!important;display:flex;flex-direction:column;gap:4px}.upList h4{margin:0 0 4px;font-size:12px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
 .upRow{position:relative;display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:4px 8px 4px 12px;border-radius:8px;background:var(--s1);font-family:var(--numfont);font-size:14px;color:var(--tx);overflow:hidden}
 .upRow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--z)}.upRow i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 16%,transparent);pointer-events:none}
 .upRow small{color:var(--tx2);font-size:12px}.upRow.now{outline:1px solid var(--acc)}.upRow.done{opacity:.55}.upRow b{font-weight:500}
@@ -508,7 +508,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
   .upList{display:none!important}.hasUp #wbox .wsubInfo{display:block!important}
   .hud{top:6px;left:6px;gap:5px}.hud.right{right:6px}.row2{gap:5px}
   .m{min-width:0;padding:3px 8px}.m .v{font-size:19px}.m .l{font-size:10px!important}
-  .hud:not(.right)>.row2:nth-child(3),.hud.right>.row2:nth-child(2),#placeBox,#ghostBox{display:none!important}
+  .hud:not(.right)>.row2:nth-child(3),.hud.right>.row2:nth-child(2),#avgRow,#placeBox,#ghostBox{display:none!important}
   #wbox{top:6px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;min-width:0;padding:4px 14px 6px;zoom:1!important}
   #wbox .wcount{font-size:12px}#wbox .wrow{gap:16px}#wbox .rem{font-size:40px}#wbox .tgt{font-size:22px}#wbox .wl{font-size:9.5px}#wbox .sub{font-size:11px}#wbox .bar{margin:3px 0}
   #stage .hud{zoom:1!important}
@@ -1366,6 +1366,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="m" id="wkgBox"><div class="l">Watt/kg</div><div class="v"><span id="hWkg">0.0</span><span class="u">W/kg</span></div></div>
       <div class="m"><div class="l">Ø Leistung</div><div class="v"><span id="hAP">0</span><span class="u">W</span></div></div>
     </div>
+    <div class="row2" id="avgRow">
+      <div class="m"><div class="l">Ø 5 min</div><div class="v"><span id="hA5">–</span><span class="u">W</span></div></div>
+      <div class="m"><div class="l">Ø 20 min</div><div class="v"><span id="hA20">–</span><span class="u">W</span></div></div>
+    </div>
     <div class="row2" id="pmRow" style="display:none">
       <div class="m"><div class="l">Powermeter (3s)</div><div class="v"><span id="hPM">–</span><span class="u">W</span></div></div>
       <div class="m"><div class="l">Ø Powermeter</div><div class="v"><span id="hPMa">–</span><span class="u">W</span></div></div>
@@ -1409,7 +1413,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button id="btnShot" class="ico" title="Screenshot mit allen Werten, 3D und Street View – unterwegs nimmt Kurbeln auch automatisch an schönen Stellen Bilder auf" aria-label="Screenshot"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button id="btn3D" class="ico" title="3D-Satellitenflug ein/aus" aria-label="3D"><b class="t3d">3D</b></button>
     <button id="btnSV" class="ico" title="Street View ein/aus" aria-label="Street View"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button id="btnFollow" class="ico" style="display:none" title="Karte wieder mitfahren lassen" aria-label="Karte folgen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button id="btnFollow" class="ico" style="display:none" title="Zentrieren – Karte und 3D folgen wieder dem Fahrer" aria-label="Zentrieren"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <div class="hudSize"><button id="btnHudS" title="Werte kleiner" aria-label="Werte kleiner">A−</button><button id="btnHudL" title="Werte größer" aria-label="Werte größer">A+</button></div>
     <button id="btnHeadUp" class="ico"></button>
     <button id="btnZoomRoute" class="ico" title="Ganze Strecke zeigen" aria-label="Ganze Strecke"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1456,7 +1460,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.6</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.7</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2739,7 +2743,7 @@ function startRide() {
   updateControls();
   requestWake();
   ensureAudio();
-  follow = true; v3.ov = false; $('#btnFollow').style.display = 'none'; drawRouteOnMap(true); sv.lastD = -1e9; if (settings.svOn) svUpdate(true); if (map && route.lat) { map.invalidateSize(); map.setView(latLonAt(route, 0), 16, { animate: false }); }
+  follow = true; v3.ov = false; $('#btnFollow').style.display = ''; drawRouteOnMap(true); sv.lastD = -1e9; if (settings.svOn) svUpdate(true); if (map && route.lat) { map.invalidateSize(); map.setView(latLonAt(route, 0), 16, { animate: false }); }
   controlTrainer(true);
   const warn = [ride.workout && !ride.workout.manual && !settings.erg ? 'ERG ist aus – das Workout steuert den Trainer nicht' : '', pm && !settings.powerMatch ? 'PowerMatch ist aus – der Powermeter wird ignoriert' : ''].filter(Boolean);
   toast(warn.length ? ''+warn.join(' · ') + ' (Menü → Profil).' : 'Bereit – die Zeit startet, sobald du in die Pedale trittst.', warn.length ? 9000 : 6000);
@@ -3018,6 +3022,7 @@ function updateHUD() {
   $('#hS').textContent = (ride.v * 3.6).toFixed(1);
   const S = ride.samples;
   $('#hAP').textContent = S.length ? Math.round(S.reduce((a, s) => a + s[1], 0) / S.length) : 0;
+  { const avgN = n => { const k = Math.min(n, S.length); let a = 0; for (let i = S.length - k; i < S.length; i++) a += S[i][1]; return k ? Math.round(a / k) : '–'; }; $('#hA5').textContent = avgN(300); $('#hA20').textContent = avgN(1200); }
   $('#hK').textContent = Math.round(S.reduce((a, s) => a + s[1], 0) / 1000);
   let asc = 0; for (let i = 1; i < S.length; i++) if (S[i][6] > S[i - 1][6]) asc += S[i][6] - S[i - 1][6];
   $('#hA').textContent = Math.round(asc);
@@ -3274,7 +3279,7 @@ function updateMap() {
     doneLine.setLatLngs(pts);
   }
 }
-$('#btnFollow').onclick = () => { follow = true; v3.ov = false; $('#btnFollow').style.display = 'none'; if (map && route.lat) map.setView(latLonAt(route, ride.distance), Math.max(map.getZoom(), 15)); };
+$('#btnFollow').onclick = () => { follow = true; v3.ov = false; v3.pTgt = null; if (map && route.lat) map.setView(latLonAt(route, ride.distance), Math.max(map.getZoom(), 15)); };
 $('#btnZoomRoute').onclick = () => { const has2d = !$('#stage').classList.contains('no2d');
   if (has2d) { follow = false; zoomToRoute(); }
   if (v3.on && v3.map && route.lat) { v3.ov = true; let a = 90, b = 180, c = -90, e = -180; route.lat.forEach((la, i) => { const lo = route.lon[i]; a = Math.min(a, la); c = Math.max(c, la); b = Math.min(b, lo); e = Math.max(e, lo); }); v3.map.fitBounds([[b, a], [e, c]], { padding: 60, pitch: 45, bearing: v3.bear || 0, duration: 1200 }); }
@@ -3388,20 +3393,22 @@ function v3Route() {
   v3.routeId = route.id; v3.bear = null;
 }
 // Kamera nicht in den Berg fliegen lassen: Sichtlinie von der Kamera (hinter dir) zum Fahrer prüfen; liegt Gelände davor, flacher von oben schauen
-function v3SafePitch(p, bear) {
-  const m = v3.map, H = m.getCanvas().clientHeight || 600, rad = Math.PI / 180, lat = p[1];
-  const mpp = 40075016.686 * Math.cos(lat * rad) / (512 * Math.pow(2, 15)), D = (H / 2) / Math.tan(0.6435 / 2) * mpp;
-  const c0 = m.queryTerrainElevation(p); if (c0 == null) return 68;
-  const back = (bear + 180) * rad;
-  for (let pitch = 68; pitch >= 20; pitch -= 6) {
-    const dh = D * Math.sin(pitch * rad), dz = D * Math.cos(pitch * rad); let ok = true;
-    for (const f of [0.2, 0.4, 0.6, 0.8, 1]) {
-      const dist = dh * f, q = [p[0] + Math.sin(back) * dist / (111320 * Math.cos(lat * rad)), p[1] + Math.cos(back) * dist / 111320];
-      const t = m.queryTerrainElevation(q); if (t != null && t > c0 + dz * f - 40) { ok = false; break; }
+function v3SafeCam(p, bear) { /* Kamera so wählen, dass kein Berg zwischen Kamera und Fahrer liegt: erst flacher, dann näher heran */
+  const m = v3.map, H = m.getCanvas().clientHeight || 600, rad = Math.PI / 180, lat = p[1], back = (bear + 180) * rad;
+  const c0 = m.queryTerrainElevation(p); if (c0 == null) return { pitch: 68, zoom: 15 };
+  const F = [0.08, 0.16, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.95, 1.05, 1.15];
+  for (const zoom of [15, 15.5, 16, 16.5, 17]) {
+    const mpp = 40075016.686 * Math.cos(lat * rad) / (512 * Math.pow(2, zoom)), D = (H / 2) / Math.tan(0.6435 / 2) * mpp;
+    for (let pitch = 68; pitch >= 14; pitch -= 4) {
+      const dh = D * Math.sin(pitch * rad), dz = D * Math.cos(pitch * rad), mg = Math.max(35, dz * .06); let ok = true;
+      for (const f of F) {
+        const dist = dh * f, q = [p[0] + Math.sin(back) * dist / (111320 * Math.cos(lat * rad)), p[1] + Math.cos(back) * dist / 111320];
+        const t = m.queryTerrainElevation(q); if (t != null && t > c0 + dz * Math.min(f, 1) - mg) { ok = false; break; }
+      }
+      if (ok) return { pitch, zoom };
     }
-    if (ok) return pitch;
   }
-  return 20;
+  return { pitch: 14, zoom: 17 };
 }
 function v3Frame() {
   if (!v3.on) return;
@@ -3414,9 +3421,10 @@ function v3Frame() {
   const b = Math.atan2((a[0] - p[0]) * Math.cos(p[1] * r), a[1] - p[1]) / r;
   if (v3.ov) { v3.map.getSource('me')?.setData({ type: 'Point', coordinates: p }); return; }
   if (v3.bear == null) v3.bear = b; else v3.bear += (((b - v3.bear + 540) % 360) - 180) * 0.03;
-  if ((v3.n = (v3.n || 0) + 1) % 8 === 1 || v3.pTgt == null) v3.pTgt = v3SafePitch(p, v3.bear);
-  v3.pitch = v3.pitch == null ? v3.pTgt : v3.pitch + (v3.pTgt - v3.pitch) * (v3.pTgt < v3.pitch ? 0.12 : 0.03); // schnell steiler weg vom Hang, langsam zurück
-  v3.map.jumpTo({ center: p, bearing: v3.bear, pitch: v3.pitch, zoom: 15 });
+  if ((v3.n = (v3.n || 0) + 1) % 4 === 1 || v3.pTgt == null) { const sc = v3SafeCam(p, v3.bear); v3.pTgt = sc.pitch; v3.zTgt = sc.zoom; }
+  v3.pitch = v3.pitch == null ? v3.pTgt : v3.pitch + (v3.pTgt - v3.pitch) * (v3.pTgt < v3.pitch ? 0.2 : 0.03); /* schnell weg vom Hang, langsam zurück */
+  v3.zoom = v3.zoom == null ? v3.zTgt : v3.zoom + (v3.zTgt - v3.zoom) * (v3.zTgt > v3.zoom ? 0.15 : 0.03);
+  v3.map.jumpTo({ center: p, bearing: v3.bear, pitch: v3.pitch, zoom: v3.zoom });
   v3.map.getSource('me')?.setData({ type: 'Point', coordinates: p });
 }
 async function v3Activate(on) {
@@ -4546,6 +4554,24 @@ const RT_TABS = [['ka', 'Karlsruhe'], ['tu', 'Tübingen'], ['fr', 'Schwarzwald']
 const RT_ALPEN = ['wo_stelvio', 'wo_mortirolo', 'wo_sella', 'wo_glockner'], RT_KLASS = ['wo_flandern', 'wo_champs', 'wo_huy', 'wo_angliru'];
 const rtTabOf = r => r.id.startsWith('al_') || RT_ALPEN.includes(r.id) ? 'al' : r.id.startsWith('kl_') || RT_KLASS.includes(r.id) ? 'pro' : r.id.startsWith('ka_') ? 'ka' : r.id.startsWith('be_') ? 'be' : r.id.startsWith('tu_') ? 'tu' : r.id.startsWith('fr_') ? 'fr' : r.id.startsWith('ma_') ? 'ma' : r.id.startsWith('wo_') ? 'wo' : r.id.startsWith('pro_') ? 'pro' : 'own';
 const shortName = n => n.replace(/ · [\d.]+ km.*$/, '').replace(/ · \d+(:\d+)? h$/, '');
+/* Street-View-Abdeckung je Strecke: 20 Punkte entlang der Strecke bei Google nachfragen, Ergebnis gemerkt */
+const svCov = LS.get('kurbel.svcov', {});
+let svCovBusy = false, svCovMode = 'meta';
+async function svCovPoint(la, lo) {
+  if (svCovMode === 'meta') { try { const j = await (await fetch(`https://maps.googleapis.com/maps/api/streetview/metadata?location=${la},${lo}&radius=50&source=outdoor&key=${encodeURIComponent(settings.gKey)}`)).json(); if (j.status === 'OK') return true; if (j.status === 'ZERO_RESULTS') return false; svCovMode = 'js'; } catch (e) { svCovMode = 'js'; } }
+  await loadGoogle(); if (!sv.lib) sv.lib = await google.maps.importLibrary('streetView'); const S = sv.svc || (sv.svc2 = sv.svc2 || new sv.lib.StreetViewService());
+  try { await S.getPanorama({ location: { lat: la, lng: lo }, radius: 50, source: sv.lib.StreetViewSource.OUTDOOR }); return true; } catch (e) { return false; }
+}
+async function svCovRoute(r) { const N = 20, P = []; for (let k = 0; k < N; k++) P.push(latLonAt(r, (k + .5) / N * r.len)); let ok = 0;
+  for (let i = 0; i < N; i += 5) ok += (await Promise.all(P.slice(i, i + 5).map(p => svCovPoint(p[0], p[1])))).filter(Boolean).length;
+  return Math.round(ok / N * 100); }
+const svCovTag = r => settings.gKey && r.lat ? `<span class="rsv" title="Anteil der Strecke mit Google Street View (20 Stichproben)">${svCov[r.id] == null ? 'Street View …' : 'Street View ' + svCov[r.id] + ' %'}</span>` : '';
+async function svCovScan(list) {
+  if (svCovBusy || !settings.gKey || sv.authFailed) return; svCovBusy = true;
+  try { for (const r of list) { if (!r.lat || svCov[r.id] != null) continue;
+      svCov[r.id] = await svCovRoute(r); LS.set('kurbel.svcov', svCov);
+      const el = document.querySelector(`.rcard[data-route="${CSS.escape(r.id)}"] .rsv`); if (el) el.outerHTML = svCovTag(r); } } catch (e) {} finally { svCovBusy = false; }
+}
 function renderRouteCards() {
   const box = $('#rtCards'); if (!box) return;
   if (!settings.rtTab) settings.rtTab = rtTabOf(route);
@@ -4555,7 +4581,7 @@ function renderRouteCards() {
   box.innerHTML = list.map(r => `<button class="rcard${r.id === route.id ? ' on' : ''}" data-route="${esc(r.id)}" title="${esc(r.desc || '')}">
       <div class="rprof">${routeSvg(r)}</div>
       <div class="rname">${esc(shortName(r.name))}</div>
-      <div class="rstats"><span><b>${(r.len / 1000).toFixed(1).replace('.', ',')}</b> km</span><span><b>${Math.round(r.ascent)}</b> Hm</span></div>
+      <div class="rstats"><span><b>${(r.len / 1000).toFixed(1).replace('.', ',')}</b> km</span><span><b>${Math.round(r.ascent)}</b> Hm</span>${svCovTag(r)}</div>
       <div class="rtags">${routeTags(r)}</div>${r.imported ? '<span class="rdel" data-del="1" title="Strecke entfernen">✕</span>' : ''}</button>`).join('') +
     (settings.rtTab === 'own' ? `<button class="rcard add" data-addgpx><div class="addIcon">＋</div><div class="rname">Eigene Strecke</div><div class="sub">GPX-Datei, z. B. von komoot – oder einfach ins Fenster ziehen</div></button><button class="rcard add" data-addstrava><div class="addIcon">＋</div><div class="rname">Aus Strava</div><div class="sub">Eine deiner Strava-Ausfahrten als Strecke übernehmen</div></button>` : '');
   box.querySelectorAll('[data-route]').forEach(b => b.onclick = e => {
@@ -4565,6 +4591,7 @@ function renderRouteCards() {
   box.querySelector('[data-addgpx]')?.addEventListener('click', () => $('#btnGpx').click());
   box.querySelector('[data-addstrava]')?.addEventListener('click', () => openStravaImport());
   box.querySelector('.rcard.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  setTimeout(() => svCovScan(list), 400);
 }
 function pickWorkout(id, cat) {
   if (!workoutById(id) && id !== 'none' && id !== 'manual') return toast('Workout nicht gefunden');

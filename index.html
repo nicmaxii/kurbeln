@@ -567,7 +567,7 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .planBanner{background:var(--s0);border:0;border-radius:18px}
 .pbText b,.pcHead b{font-weight:600}.pbBtn,.planCard .primary,#calDlg button.primary,#dashDlg button.primary,#planDlg .actions button.primary,.dBtn{font-weight:600!important}
 .pbLink{font-weight:500!important}
-.planCard{border-radius:18px;border-left-width:4px}
+.planCard{border-radius:18px;border:1px solid var(--ln)}
 .pwL{font-weight:600}.pSess b{font-weight:600}.pSess em{font-weight:600}.science{margin-top:24px;background:none;border-radius:0;border-top:1px solid var(--ln);padding:14px 0 0}
 .science summary{font-weight:500;font-size:13px;color:var(--tx2);list-style:none;cursor:pointer}.science summary::-webkit-details-marker{display:none}
 .science summary::before{content:'+ ';font-family:var(--numfont)}.science[open] summary::before{content:'− '}.science summary:hover{color:var(--tx)}
@@ -1471,7 +1471,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.0</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.1</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2173,13 +2173,13 @@ const LIB = [
   ['LIT', 'LIT - 5h30', 330, '330m@65'],
   ['LIT', 'LIT - 6h', 360, '360m@65'],
 ];
-const LIB_CATS = ['Bibliothek LIT', 'Bibliothek MIT', 'Bibliothek HIT', 'Bibliothek Rennen'];
+const LIB_CATS = ['Bibliothek'];
 const libDesc = segs => { const hi = segs.filter(s => !s.free && Math.max(s.p0, s.p1) >= .84).reduce((a, s) => a + s.dur, 0); return hi ? Math.round(hi / 60) + ' min im Bereich Sweet Spot und härter' : 'Gleichmäßig in der Grundlage'; };
 const LIB_WORKOUTS = LIB.map(([c, name, T, spec, d]) => {
   const segs = libParse(spec), rest = T * 60 - segs.reduce((a, s) => a + (s.dur || 0), 0), f = segs.find(s => s.dur == null);
   if (f) f.dur = Math.max(0, rest);
   const ok = segs.filter(s => s.dur > 0);
-  return wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), 'Bibliothek ' + c, name, d || libDesc(ok), ok);
+  return Object.assign(wk('lib_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), 'Bibliothek', name, d || libDesc(ok), ok), { sub: c });
 });
 // ---------- VO2max-Progressionen: Stufen von leicht nach schwer (Unterordner in „VO2max“) ----------
 // Intervall-Serien: [Serien, Wiederholungen]; lange Intervalle: [Anzahl, Minuten, % FTP, Pause min]
@@ -2230,7 +2230,7 @@ const MIX_WORKOUTS = MIX.map(([id, name, sets, d]) => {
   w.sub = 'Mix'; return w;
 });
 const WO_CATS = ['Zone 2', 'Tempo & Sweet Spot', 'Schwelle', 'VO2max', 'HIT', 'Sprint', 'Erholung', 'Test', ...LIB_CATS];
-const WO_CAT_TIP = { 'Zone 2': 'Grundlage: lange, ruhig – baut Ausdauer und Fettstoffwechsel auf (60–75 % FTP)', 'Tempo & Sweet Spot': 'Zügig, aber gut machbar – viel Trainingseffekt pro Minute (76–93 % FTP)', 'Schwelle': 'Rund um die FTP – hebt deine Dauerleistung (95–105 % FTP)', 'VO2max': 'Harte 2–8-Minuten-Intervalle – hebt die maximale Sauerstoffaufnahme (106–120 % FTP)', 'HIT': 'Kurze, sehr harte Intervalle mit kurzen Pausen (30/30, 40/20, Tabata …)', 'Sprint': 'Maximale Kurzzeit-Leistung – mit langen Pausen', 'Erholung': 'Locker kurbeln, Beine lockern (< 55 % FTP)', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek LIT': 'Aus deiner Bibliothek: lange, lockere Grundlage (LIT)', 'Bibliothek MIT': 'Aus deiner Bibliothek: Fatmax, Sweet Spot, Kraftausdauer (MIT)', 'Bibliothek HIT': 'Aus deiner Bibliothek: Entwicklungsbereich, Intervalle, Laktat-Abbau (HIT, LC, SIT)', 'Bibliothek Rennen': 'Aus deiner Bibliothek: Tests, Wettkampf-Vorbereitung, Ironman-Tempo' };
+const WO_CAT_TIP = { 'Zone 2': 'Grundlage: lange, ruhig – baut Ausdauer und Fettstoffwechsel auf (60–75 % FTP)', 'Tempo & Sweet Spot': 'Zügig, aber gut machbar – viel Trainingseffekt pro Minute (76–93 % FTP)', 'Schwelle': 'Rund um die FTP – hebt deine Dauerleistung (95–105 % FTP)', 'VO2max': 'Harte 2–8-Minuten-Intervalle – hebt die maximale Sauerstoffaufnahme (106–120 % FTP)', 'HIT': 'Kurze, sehr harte Intervalle mit kurzen Pausen (30/30, 40/20, Tabata …)', 'Sprint': 'Maximale Kurzzeit-Leistung – mit langen Pausen', 'Erholung': 'Locker kurbeln, Beine lockern (< 55 % FTP)', 'Test': 'FTP bestimmen – danach FTP im Profil eintragen', 'Bibliothek': 'Deine Workouts aus der Trainings-App: LIT (lange Grundlage), MIT (Fatmax, Sweet Spot, Kraftausdauer), HIT (Intervalle, Laktat-Abbau) und Rennen' };
 const FAV_WORKOUTS = [
   fav('z2_60', 'Zone 2 · 1 h', 'Rampe 10 min, 45 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 2700, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
   fav('z2_90', 'Zone 2 · 1,5 h', 'Rampe 10 min, 75 min Zone 2 (68 % FTP), 5 min ausrollen', [B('ramp', { dur: 600, p0: 50, p1: 68 }), B('steady', { dur: 4500, p: 68 }), B('ramp', { dur: 300, p0: 60, p1: 45 })], 'Zone 2'),
@@ -3308,7 +3308,7 @@ function svInfoUpd() {
   const u = svUsage(), t = `Street View diesen Monat: ${u.c} von ${settings.svLimit} Bildern`;
   $('#svUse').textContent = t + ' (Google-Gratiskontingent: 5.000)'; $('#svInfo').textContent = t;
 }
-const svMsg = t => { $('#svMsg').textContent = t; $('#svMsg').style.display = t ? 'flex' : 'none'; };
+const svMsg = t => { if (t && !/wird geladen/.test(t) && sv.lastToast !== t) { sv.lastToast = t; toast(t, 6000); } $('#svMsg').textContent = t; $('#svMsg').style.display = t ? 'flex' : 'none'; };
 // Google schreibt den genauen Grund nur in die Konsole (z. B. „ApiNotActivatedMapError“) – hier mitlesen und auf Deutsch erklären
 const SV_ERR = {
   ApiNotActivatedMapError: 'Die „Maps JavaScript API“ ist in deinem Google-Projekt noch nicht aktiviert. Google Cloud Console → APIs & Dienste → Bibliothek → „Maps JavaScript API“ → Aktivieren.',
@@ -3447,7 +3447,7 @@ async function v3Activate(on) {
   if (!on) return;
   if (!route.lat) { $('#v3Msg').textContent = 'Diese Strecke hat keine Karte – 3D gibt es nur für Strecken mit GPS.'; return; }
   $('#v3Msg').textContent = '3D-Ansicht wird geladen …';
-  try { await v3Load(); } catch (e) { $('#v3Msg').textContent = e.message; return; }
+  try { await v3Load(); } catch (e) { $('#v3Msg').textContent = ''; toast(e.message + ' – Internet prüfen oder unter „Ansicht“ die 2D-Karte wählen.', 6000); return; }
   if (!v3.map) {
     v3.map = new maplibregl.Map({ container: 'v3Map', attributionControl: false, interactive: false, pitch: 68, zoom: 15, center: v3Pos(0), maxPitch: 85,
       style: { version: 8, sources: {
@@ -3472,7 +3472,7 @@ function svActivate(on) {
 }
 // ---------- Mapillary: kostenlose Straßenfotos (MapillaryJS von unpkg, Bildsuche über die Graph-API, Schlüssel = Client Token) ----------
 const ml = { on: false, viewer: null, loading: null, lastD: -1e9, lastId: null, busy: false };
-const mlMsg = t => { $('#mlMsg').textContent = t; };
+const mlMsg = t => { if (t && !/wird geladen/.test(t) && ml.lastToast !== t) { ml.lastToast = t; toast(t, 6000); } $('#mlMsg').textContent = t; };
 function mlLoad() {
   if (window.mapillary) return Promise.resolve();
   if (ml.loading) return ml.loading;
@@ -4534,7 +4534,7 @@ function openPlan(mode) { // mode: undefined = aktiver Plan bzw. Übersicht, 'li
 
 // ---------- Auswahl-Karten (Strecken & Workouts) ----------
 const CAT_STYLE = { 'Plan': ['', '#edff9a'], 'Beliebt': ['', '#f2f2ee'], 'Frei': ['', '#f2f2ee'], 'Zone 2': ['', '#76796a'], 'Tempo & Sweet Spot': ['', '#a3ad6f'], 'Schwelle': ['', '#cfdf82'],
-  'VO2max': ['', '#edff9a'], 'HIT': ['', '#f7ffd2'], 'Sprint': ['', '#ffffff'], 'Erholung': ['', '#4a4a4f'], 'Test': ['', '#c9c9c0'], 'Bibliothek LIT': ['', '#76796a'], 'Bibliothek MIT': ['', '#a3ad6f'], 'Bibliothek HIT': ['', '#edff9a'], 'Bibliothek Rennen': ['', '#c9c9c0'] };
+  'VO2max': ['', '#edff9a'], 'HIT': ['', '#f7ffd2'], 'Sprint': ['', '#ffffff'], 'Erholung': ['', '#4a4a4f'], 'Test': ['', '#c9c9c0'], 'Bibliothek': ['', '#a3ad6f'] };
 const catEmoji = c => '', catColor = c => (CAT_STYLE[c] || [0, '#9a9a94'])[1];
 function woIF(wo) { // Intensität ≈ NP/FTP
   let a = 0, t = 0; for (const s of wo?.segs || []) { let p = s.free ? 0.9 : (s.p0 + s.p1) / 2; if (s.abs) p /= settings.ftp; a += s.dur * p ** 4; t += s.dur; }
@@ -5020,10 +5020,10 @@ function fillSelects() {
   else if (settings.woCat === 'Beliebt') list = FAV_WORKOUTS;
   else list = allWorkouts().filter(w => woCat(w) === settings.woCat);
   // Unterordner (z. B. VO2max: Klassisch, 30/15, 40/20, 30/30, 4–5 min)
-  const subs = list.some(w => w.sub) ? ['Klassisch', ...new Set(list.filter(w => w.sub).map(w => w.sub))] : [];
+  const subs = list.some(w => w.sub) ? [...(list.some(w => !w.sub) ? ['Klassisch'] : []), ...[...new Set(list.filter(w => w.sub).map(w => w.sub))].sort((x, y) => { const o = ['LIT', 'MIT', 'HIT', 'Rennen'], i = o.indexOf(x), j = o.indexOf(y); return i < 0 || j < 0 ? 0 : i - j; })] : [];
   $('#subRow').style.display = subs.length ? '' : 'none';
   if (subs.length) {
-    const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : 'Klassisch';
+    const cur = (settings.woSub || {})[settings.woCat], sel = subs.includes(cur) ? cur : subs[0];
     $('#subRow').innerHTML = subs.map(x => `<button class="${x === sel ? 'on' : ''}" data-sub="${esc(x)}">${esc(x)}</button>`).join('');
     $('#subRow').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { settings.woSub = Object.assign({}, settings.woSub, { [settings.woCat]: b.dataset.sub }); saveSettings(); fillSelects(); });
     list = list.filter(w => (w.sub || 'Klassisch') === sel);

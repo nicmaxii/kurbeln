@@ -186,6 +186,7 @@ footer .cap{position:absolute;top:6px;left:10px;font-size:11px;color:var(--muted
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;width:min(860px,100%);max-height:100%;overflow:auto}
 .card h2{margin:0 0 4px;font-size:20px}.card h3{margin:18px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid3:has(#iHrMax){grid-template-columns:repeat(4,1fr)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inline{display:flex;gap:8px;align-items:end}
 .hint{color:var(--muted);font-size:13px}
@@ -200,7 +201,7 @@ footer .cap{position:absolute;top:6px;left:10px;font-size:11px;color:var(--muted
 #setup .actions{position:sticky;bottom:-20px;background:var(--panel);padding:12px 0 4px;margin-bottom:-4px}
 .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin-top:8px}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
-@media (max-width:760px){.grid3,.grid2,.stats{grid-template-columns:1fr 1fr}.m.big .v{font-size:36px}footer{grid-template-columns:1fr;height:180px}}
+@media (max-width:760px){.grid3,.grid3:has(#iHrMax),.grid2,.stats{grid-template-columns:1fr 1fr}.m.big .v{font-size:36px}footer{grid-template-columns:1fr;height:180px}}
 
 /* ---- Apple-artiger weißer Stil ---- */
 :root[data-theme=hell]{--bg:#f5f5f7;--panel:#ffffff;--panel2:#f0f0f3;--line:var(--ln);--text:var(--sel);--muted:var(--tx2);--accent:var(--acc);--onAccent:#fff;--hud:rgba(255,255,255,.86);--hudline:rgba(0,0,0,0);--grid:rgba(0,0,0,.14);--radius:18px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif}
@@ -1463,7 +1464,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.8</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 10.9</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1517,6 +1518,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div><label>FTP (Watt) <span class="i" data-tip="Deine Dauerleistung für etwa eine Stunde. Alle Workouts rechnen damit. Unbekannt? Mach den FTP-Rampentest.">i</span></label><input type="number" id="iFtp" min="50" max="600"></div>
           <div><label>Gewicht (kg) <span class="i" data-tip="Für das Tempo auf der Strecke und W/kg.">i</span></label><input type="number" id="iWeight" min="30" max="200" step="0.5"></div>
           <div><label>Steigungen (%) <span class="i" data-tip="Wie stark der Trainer Steigungen nachbildet. 100 % = echt, 50 % = halb so steil (wie bei Zwift).">i</span></label><input type="number" id="iDiff" min="0" max="100" step="5"></div>
+          <div><label>Max. Puls <span class="i" data-tip="Dein höchster Puls (z. B. aus einem harten Rennen). Leer lassen: Kurbeln nimmt den höchsten Wert aus deinen Fahrten. Wird für die Prognose von FTP und VO2max gebraucht.">i</span></label><input type="number" id="iHrMax" min="120" max="230" placeholder="auto"></div>
         </div>
         <div class="srow"><span>PowerMatch <span class="i" data-tip="An: Der Powermeter gibt die Wattzahl vor – für Anzeige, Aufzeichnung und Strava – und der Trainer wird so nachgeregelt, dass die Zielwatt am Powermeter stimmen. Aus: Der Trainer steuert, der Powermeter läuft nur nebenher mit. Bei einem einseitigen Powermeter vorher „Einseitiger Powermeter (Wert ×2)“ einschalten.">i</span></span><label class="sw"><input type="checkbox" id="cPM"></label></div>
         <div class="srow"><span>Gegen eigene Bestzeit fahren (Geist) <span class="i" data-tip="Deine schnellste frühere Fahrt auf dieser Strecke fährt als grauer Punkt mit. Rechts oben siehst du, wie viele Sekunden du vorne oder hinten liegst.">i</span></span><label class="sw"><input type="checkbox" id="cGhost"></label></div>
@@ -4683,6 +4685,35 @@ function freePower(rd) {
   if (Array.isArray(rd.tgt) && rd.tgt.length) return P.map((v, i) => rd.tgt[i] == null ? v : null);
   return rd.workoutName ? P.map(() => null) : P;
 }
+// Puls-Leistungs-Modell (Prinzip wie Garmin/Firstbeat): Puls steigt fast linear mit der Leistung.
+// Aus 2-min-Mitteln (Watt) gegen den Puls am Ende (20 s) wird eine Gerade gelegt und bis zum Maximalpuls verlängert → MAP.
+// FTP-Prognose = Leistung bei 90 % des Maximalpulses, VO2max = 10,8 × MAP/kg + 7 (ACSM-Formel fürs Rad).
+function hrMaxOf(rides) {
+  if (settings.hrMax) return { v: settings.hrMax, own: true };
+  let m = 0; for (const r of rides) { const H = r.samples.map(s => s[3] || 0); let a = 0; for (let i = 0; i < H.length; i++) { a += H[i] - (i >= 10 ? H[i - 10] : 0); if (i >= 9 && H[i] && a / 10 > m) m = a / 10; } }
+  return m > 120 ? { v: Math.round(m), own: false } : null;
+}
+function hrModel(rides, ftp, from = Date.now() - 42 * 864e5, to = Date.now()) {
+  const hm = hrMaxOf(rides); if (!hm) return null;
+  const xs = [], ys = [];
+  for (const r of rides) { if (r.start < from || r.start > to) continue;
+    const S = r.samples, n = S.length; if (n < 900 || S.filter(s => s[3] > 60).length < n * .7) continue;
+    for (let t = 420; t < n; t += 30) {
+      let p1 = 0, p2 = 0, h = 0, hn = 0; for (let i = t - 120; i < t - 60; i++) p1 += S[i][1]; for (let i = t - 60; i < t; i++) p2 += S[i][1];
+      for (let i = t - 20; i < t; i++) if (S[i][3] > 60) { h += S[i][3]; hn++; }
+      p1 /= 60; p2 /= 60; const p = (p1 + p2) / 2;
+      if (hn < 15 || p < ftp * .4 || Math.abs(p1 - p2) > p * .1) continue;
+      xs.push(p); ys.push(h / hn);
+    } }
+  if (xs.length < 30) return null;
+  const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n;
+  let sxy = 0, sxx = 0, syy = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; syy += (ys[i] - my) ** 2; }
+  const b = sxy / sxx, a = my - b * mx, r = sxy / Math.sqrt(sxx * syy);
+  if (!(b > 0) || r < .6 || Math.max(...xs) - Math.min(...xs) < ftp * .25) return null;
+  const map = (hm.v - a) / b, ftpP = (hm.v * .9 - a) / b;
+  if (map < ftp * .8 || map > ftp * 2) return null;
+  return { map: Math.round(map), ftp: Math.round(ftpP), hrMax: hm.v, hrOwn: hm.own, n, r };
+}
 function ftpEstimate(rides, curFtp) {
   const now = Date.now(), recent = rides.filter(r => now - r.start < 42 * 864e5 && r.samples?.length > 60).sort((a, b) => b.start - a.start);
   for (const r of recent) { // 1) aktueller Test – zuverlässig
@@ -4706,7 +4737,13 @@ function ftpEstimate(rides, curFtp) {
         how: `Critical-Power-Modell aus deinen besten frei gefahrenen Werten (3–20 min) der letzten 6 Wochen: CP ${Math.round(cp)} W, W′ ${(wp / 1000).toFixed(1)} kJ. FTP ≈ 95 % der CP (Faustregel – aus kurzen Belastungen berechnet liegt die CP meist etwas über der Schwelle)` + (b20 ? ` · bester 20-min-Wert ${b20} W` : '') };
     }
   }
-  // 3) Untergrenze aus allen Fahrten inkl. ERG: was du nachweislich durchgehalten hast
+  // 3) Prognose aus Puls und Leistung (geht auch mit ERG)
+  const lo0 = (() => { const m = {}; for (const r of recent) { const x = mmp(r.samples.map(s => s[1]), [1200, 3600]); for (const k in x) m[k] = Math.max(m[k] || 0, x[k]); } return Math.max((m[1200] || 0) * .95, m[3600] || 0); })();
+  const hm = hrModel(rides, curFtp);
+  if (hm) { const f = Math.max(hm.ftp, Math.round(lo0));
+    return { ftp: f, level: 'Prognose', prog: true, map: hm.map, hrOwn: hm.hrOwn,
+      how: `Prognose aus Puls und Leistung der letzten 6 Wochen (${hm.n} Messpunkte, auch ERG): Bei ${Math.round(hm.hrMax * .9)} bpm (90 % deines Maximalpulses ${hm.hrMax}${hm.hrOwn ? '' : ', höchster Wert aus deinen Fahrten'}) fährst du rund ${hm.ftp} W – das ist etwa deine Schwelle. Gleiches Prinzip wie Garmin. Wird genauer mit Brustgurt und eingetragenem Maximalpuls (Menü → Über dich)${hm.hrOwn ? '' : ' – ohne ihn rechnet Kurbeln eher zu niedrig, deshalb gibt es dann nur „übernehmen“, wenn die Prognose höher ist'}.` }; }
+  // 4) Untergrenze aus allen Fahrten inkl. ERG: was du nachweislich durchgehalten hast
   const all = {}; for (const r of recent) { const m = mmp(r.samples.map(s => s[1]), [300, 480, 720, 1200, 2400, 3600]); for (const k in m) all[k] = Math.max(all[k] || 0, m[k]); }
   const F = { 300: .8, 480: .86, 720: .9, 1200: .95, 2400: .98, 3600: 1 }; let lo = 0, lk = 0;
   for (const k in all) if (all[k] * F[k] > lo) { lo = all[k] * F[k]; lk = +k; }
@@ -4828,20 +4865,21 @@ $('#calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calM
 // ---------- VO2max-Schätzung (Sitko et al. 2021: VO2max ≈ 16,6 + 8,87 × beste 5-min-Leistung in W/kg) ----------
 function vo2Series(rides) {
   const kg = settings.weight || 75, day = 864e5, rs = rides.slice().sort((a, b) => a.start - b.start);
-  rs.forEach(r => { if (r._p5 == null) r._p5 = mmp(r.samples.map(s => s[1]), [300])[300] || 0; r._p5f = Math.round((r.ftp || settings.ftp) * 1.2); r._p5x = Math.max(r._p5, r._p5f); });
+  rs.forEach(r => { if (r._p5 == null) r._p5 = mmp(r.samples.map(s => s[1]), [300])[300] || 0; r._p5f = Math.round((r.ftp || settings.ftp) / .75); r._p5x = Math.max(r._p5 * 1.05, r._p5f); });
   // 5-min-Leistung liegt typisch bei ~120 % der FTP. In ERG-Intervallen (40/20 usw.) fährt man selten 5 min am Stück voll – dann zählt FTP × 1,2.
   const pts = []; let p5 = 0, lastHard = 0;
   for (const r of rs) {
     const best = Math.max(...rs.filter(x => x.start <= r.start && r.start - x.start < 42 * day).map(x => x._p5x));
-    if (best > 0) pts.push([Math.floor(r.start / day), 16.6 + 8.87 * best / kg]);
+    if (best > 0) pts.push([Math.floor(r.start / day), 10.8 * best / kg + 7]);
   }
   const win = rs.filter(x => Date.now() - x.start < 42 * day);
-  const p5m = win.length ? Math.max(...win.map(x => x._p5)) : 0, p5f = Math.round(settings.ftp * 1.2), fromFtp = p5f > p5m;
-  p5 = win.length ? Math.max(p5m, p5f) : 0;
+  const p5m = win.length ? Math.max(...win.map(x => x._p5)) : 0, hm = hrModel(rides, settings.ftp), p5f = Math.round(settings.ftp / .75);
+  p5 = win.length ? Math.max(p5m * 1.05, p5f, hm ? hm.map : 0) : 0; const src = !p5 ? '' : hm && hm.map >= p5 ? 'puls' : p5f >= p5m * 1.05 ? 'ftp' : 'p5', fromFtp = src === 'ftp';
   const top = win.filter(x => x._p5 >= p5m * .97).map(x => x.start); lastHard = top.length && !fromFtp ? Math.max(...top) : Date.now();
-  const now = p5 ? 16.6 + 8.87 * p5 / kg : null;
+  const now = p5 ? 10.8 * p5 / kg + 7 : null;
   const t0 = Math.floor(Date.now() / day) - 42, prev = pts.filter(p => p[0] <= t0).pop();
-  return { pts, now, p5, p5m, fromFtp, d: now && prev ? now - prev[1] : null, old: p5 && Date.now() - lastHard > 21 * day };
+  if (pts.length && now) pts[pts.length - 1] = [pts[pts.length - 1][0], now];
+  return { pts, now, p5, p5m, fromFtp, src, hm, d: now && prev ? now - prev[1] : null, old: p5 && Date.now() - lastHard > 21 * day };
 }
 // ---------- Coach: 2–3 Vorschläge für heute aus Form, letzten harten Einheiten, Wochenumfang und Plan ----------
 function rideKind(r) {
@@ -4909,9 +4947,9 @@ async function openDash() {
   const dm = $('#dMore'); if (!dm._init) { dm._init = 1; dm.open = !!settings.dashMore; dm.addEventListener('toggle', () => { settings.dashMore = dm.open; saveSettings(); if (dm.open) openDash(); }); }
   $('#dTiles').innerHTML = `
     <div class="dTile"><small>FTP (eingetragen)</small><b>${settings.ftp}<span> W</span></b><em>${wkg(settings.ftp)} W/kg${ftpTrend() ? ' · ' + trend(ftpTrend().d, ' W') + ' seit ' + ftpTrend().since : ''}</em></div>
-    <div class="dTile${est.ftp ? '' : ' muted'}"><small>FTP-Schätzung <span class="i" data-tip="${esc(est.how)}">i</span></small><b>${est.ftp ? (est.lower ? '≥ ' : '') + est.ftp + '<span> W</span>' : '–'}</b><em>${est.ftp ? (est.lower ? 'sicher geschafft' : 'Zuverlässigkeit: ' + est.level) : 'zu wenig Daten'}</em>${est.ftp && (est.lower ? est.ftp - settings.ftp >= 3 : Math.abs(est.ftp - settings.ftp) >= 3) ? `<button class="dBtn" id="dUseFtp">${est.ftp} W übernehmen</button>` : ''}</div>
+    <div class="dTile${est.ftp ? '' : ' muted'}"><small>${est.prog ? 'FTP-Prognose' : 'FTP-Schätzung'} <span class="i" data-tip="${esc(est.how)}">i</span></small><b>${est.ftp ? (est.lower ? '≥ ' : '') + est.ftp + '<span> W</span>' : '–'}</b><em>${est.ftp ? (est.lower ? 'sicher geschafft' : est.prog ? 'Prognose aus Puls' + (est.ftp - settings.ftp ? ' · ' + (est.ftp > settings.ftp ? '+' : '−') + Math.abs(est.ftp - settings.ftp) + ' W' : '') : 'Zuverlässigkeit: ' + est.level) : 'zu wenig Daten'}</em>${est.ftp && (est.lower || (est.prog && !est.hrOwn) ? est.ftp - settings.ftp >= 3 : Math.abs(est.ftp - settings.ftp) >= 3) ? `<button class="dBtn" id="dUseFtp">${est.ftp} W übernehmen</button>` : ''}</div>
     <div class="dTile"><small>Fitness <span class="i" data-tip="Chronische Trainingsbelastung (CTL): gleitender 42-Tage-Schnitt deiner TSS pro Tag. Steigt langsam, wenn du regelmäßig trainierst.">i</span></small><b>${Math.round(last.ctl)}</b><em>${P.length > 7 ? trend(last.ctl - P[P.length - 8].ctl, '', 1) + ' in 7 Tagen' : ''}</em></div>
-    <div class="dTile${vo2.now ? '' : ' muted'}"><small>VO2max (Schätzung) <span class="i" data-tip="Aus deiner 5-Minuten-Leistung und deinem Gewicht (ml/kg/min). Fehlt ein harter 5-Minuten-Block, nimmt Kurbeln FTP × 1,2 – so viel schafft man typischerweise 5 Minuten. Grober Richtwert, keine Labormessung.">i</span></small><b>${vo2.now ? vo2.now.toFixed(0) : '–'}</b><em>${vo2.now ? (vo2.d != null ? trend(vo2.d, '', 1) + ' in 6 Wochen' : 'ml/kg/min') : 'noch keine harten 5 min'}</em></div>
+    <div class="dTile${vo2.now ? '' : ' muted'}"><small>VO2max (Schätzung) <span class="i" data-tip="Aus deiner maximalen aeroben Leistung (MAP) und deinem Gewicht: VO2max ≈ 10,8 × MAP/kg + 7 (ACSM-Formel fürs Rad, ähnlich wie Garmin). MAP = der höchste Wert aus FTP ÷ 0,75, beste 5 min × 1,05 und der Puls-Prognose. Richtwert, keine Labormessung.">i</span></small><b>${vo2.now ? vo2.now.toFixed(0) : '–'}</b><em>${vo2.now ? (vo2.d != null ? trend(vo2.d, '', 1) + ' in 6 Wochen' : 'ml/kg/min') : 'noch keine harten 5 min'}</em></div>
     <div class="dTile"><small>Form <span class="i" data-tip="${esc(ft + ' Form = Fitness − Ermüdung. Negativ: im Aufbau, positiv: frisch.')}">i</span></small><b>${last.tsb > 0 ? '+' : ''}${Math.round(last.tsb)}</b><em>${fl}</em></div>`;
   $('#dUseFtp')?.addEventListener('click', () => { settings.ftp = est.ftp; saveSettings(); loadSetup(); openDash(); toast('FTP auf ' + est.ftp + ' W gesetzt – alle Workouts rechnen ab jetzt damit.'); });
   // PMC
@@ -4939,7 +4977,7 @@ async function openDash() {
   $('#dZones').querySelectorAll('[data-z]').forEach(x => { x.onmousemove = e => { const i = +x.dataset.z; tipShow(e, `<b>${ZN[i]}</b> (${ZR[i]} FTP)<div>${Math.round(Z[i] / 60)} min · ${Math.round(Z[i] / zt * 100)} %</div>`); }; x.onmouseleave = tipHide; });
   // VO2max
   lineChart($('#dVo2'), [{ name: 'VO2max', color: DC.a, pts: vo2.pts }], { h: 170, y0: vo2.pts.length ? Math.floor(Math.min(...vo2.pts.map(p => p[1])) / 5) * 5 - 5 : 0, y1: vo2.pts.length ? Math.ceil(Math.max(...vo2.pts.map(p => p[1])) / 5) * 5 + 5 : 1, xfmt: fd, yfmt: v => v.toFixed(1).replace('.', ',') + ' ml/kg/min', xticks: vo2.pts.filter((p, i, a) => i % Math.max(1, Math.ceil(a.length / 5)) === 0).map(p => [p[0], fd(p[0])]) });
-  $('#dVo2Txt').textContent = vo2.pts.length ? (vo2.fromFtp ? 'Gerechnet mit FTP × 1,2 = ' + Math.round(vo2.p5) + ' W (' + wkg(vo2.p5) + ' W/kg) – deine beste echte 5 min (' + Math.round(vo2.p5m) + ' W) liegt darunter, weil Intervalle mit Pausen den Schnitt drücken. Ein voller 5-Minuten-Block (oder Rampentest) macht den Wert genauer.' : 'Beste 5 min der letzten 6 Wochen: ' + Math.round(vo2.p5) + ' W (' + wkg(vo2.p5) + ' W/kg).') + (vo2.old && !vo2.fromFtp ? ' Diese Bestleistung ist schon über 3 Wochen alt – fällt sie aus dem 6-Wochen-Fenster, sinkt die Schätzung. Ein harter 5-Minuten-Block (z. B. VO2max 5×4 min) hält den Wert oben.' : '') : 'Sobald du einmal 5 Minuten richtig hart fährst (z. B. VO2max 5×4 min oder FTP-Test), erscheint hier die Entwicklung.';
+  $('#dVo2Txt').textContent = vo2.pts.length ? 'Maximale aerobe Leistung ' + Math.round(vo2.p5) + ' W (' + wkg(vo2.p5) + ' W/kg) – ' + (vo2.src === 'puls' ? 'aus Puls und Leistung hochgerechnet bis zum Maximalpuls ' + vo2.hm.hrMax + ' bpm.' : vo2.src === 'ftp' ? 'aus deiner FTP (' + settings.ftp + ' W ÷ 0,75). Mit Pulsgurt rechnet Kurbeln zusätzlich aus deinem Puls.' : 'aus deinen besten 5 min (' + Math.round(vo2.p5m) + ' W).') + (vo2.old && vo2.src === 'p5' ? ' Diese Bestleistung ist schon über 3 Wochen alt – fällt sie aus dem 6-Wochen-Fenster, sinkt die Schätzung. Ein harter 5-Minuten-Block (z. B. VO2max 5×4 min) hält den Wert oben.' : '') : 'Sobald du einmal 5 Minuten richtig hart fährst (z. B. VO2max 5×4 min oder FTP-Test), erscheint hier die Entwicklung.';
   // Plan + letzte Fahrten
   const Pd = planDef(), nx = planNext();
   $('#dPlan').innerHTML = Pd ? `<b>${esc(Pd.name)}</b> · Woche ${nx ? nx.w + 1 : Pd.weeks} von ${Pd.weeks}<div class="pbBar" style="--pc:${Pd.color}"><i style="width:${Object.keys(plan.done).length / planCount(Pd) * 100}%"></i></div><p class="sub">${nx ? 'Als Nächstes: ' + esc(workoutById(nx.id)?.name || '') : 'Plan geschafft.'}</p>` : '<p class="sub">Kein Plan aktiv.</p><button class="dBtn" id="dPlanBtn">Plan wählen</button>';
@@ -5006,7 +5044,7 @@ function fillSelects() {
   renderRouteCards(); renderPlanBanner();
 }
 function loadSetup() {
-  $('#iFtp').value = settings.ftp; $('#iWeight').value = settings.weight; $('#iDiff').value = settings.difficulty;
+  $('#iFtp').value = settings.ftp; $('#iWeight').value = settings.weight; $('#iDiff').value = settings.difficulty; $('#iHrMax').value = settings.hrMax || '';
   $('#iManual').value = settings.manualW; $('#cErg').checked = settings.erg; $('#cGhost').checked = settings.ghost !== false; $('#cPMx2').checked = !!settings.pmX2; $('#cPM').checked = settings.powerMatch;
   $('#iGKey').value = settings.gKey; $('#iSvEvery').value = settings.svEvery; $('#iSvLimit').value = settings.svLimit; $('#cSV').checked = settings.svOn; svInfoUpd();
   $('#selMap').innerHTML = Object.entries(TILES).map(([k, t]) => `<option value="${k}">${t.name}</option>`).join(''); $('#selMap').value = settings.mapStyle;
@@ -5015,6 +5053,7 @@ function loadSetup() {
 function readSetup() {
   settings.ftp = clamp(+$('#iFtp').value || 200, 50, 600);
   settings.weight = clamp(+$('#iWeight').value || 75, 30, 200);
+  settings.hrMax = +$('#iHrMax').value ? clamp(+$('#iHrMax').value, 120, 230) : null;
   settings.difficulty = clamp(+$('#iDiff').value || 0, 0, 100);
   settings.manualW = clamp(+$('#iManual').value || 150, 30, 1500);
   settings.erg = $('#cErg').checked; settings.powerMatch = $('#cPM').checked; settings.ghost = $('#cGhost').checked; settings.pmX2 = $('#cPMx2').checked;
@@ -5063,7 +5102,7 @@ $('#btnDelRoute').onclick = () => {
   settings.routeId = 'ka_turmberg'; route = routeById(settings.routeId); fillSelects(); refreshSetupInfo();
 };
 $('#btnDelWo').onclick = () => { importedWorkouts = importedWorkouts.filter(w => w.id !== settings.workoutId); LS.set('kurbel.workouts', importedWorkouts); settings.workoutId = 'none'; fillSelects(); refreshSetupInfo(); };
-['#iFtp', '#iWeight', '#iDiff', '#iManual', '#cErg', '#cPM', '#selRoute', '#selWorkout'].forEach(s => $(s).addEventListener('change', refreshSetupInfo));
+['#iFtp', '#iWeight', '#iHrMax', '#iDiff', '#iManual', '#cErg', '#cPM', '#selRoute', '#selWorkout'].forEach(s => $(s).addEventListener('change', refreshSetupInfo));
 $('#selWorkout').addEventListener('change', () => { const w = workoutById($('#selWorkout').value); if (w && !(settings.woCat === 'Beliebt' && w.fav)) settings.woCat = woCat(w); fillSelects(); });
 $('#selMap').addEventListener('change', e => { settings.mapStyle = e.target.value; saveSettings(); setTiles(settings.mapStyle); });
 

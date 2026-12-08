@@ -1472,7 +1472,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.3</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 11.4</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2303,7 +2303,7 @@ let importedWorkouts = LS.get('kurbel.workouts', []);
 let folderWorkouts = [];
 const allWorkouts = () => BUILTIN_WORKOUTS.concat(importedWorkouts, folderWorkouts);
 const woCat = w => w.cat || (w.folder ? 'Ordner' : 'Eigene');
-const woCats = () => [...(typeof plan !== 'undefined' && plan && planNext() ? ['Plan'] : []), 'Beliebt', 'Frei', ...WO_CATS, ...[...new Set(importedWorkouts.concat(folderWorkouts).map(woCat))]].filter(c => ['Plan', 'Beliebt', 'Frei'].includes(c) || allWorkouts().some(w => woCat(w) === c));
+const woCats = () => [...(typeof plan !== 'undefined' && plan && planNext() ? ['Plan'] : []), 'Beliebt', ...WO_CATS, ...[...new Set(importedWorkouts.concat(folderWorkouts).map(woCat))], 'Frei'].filter(c => ['Plan', 'Beliebt', 'Frei'].includes(c) || allWorkouts().some(w => woCat(w) === c));
 function workoutById(id) {
   if (id === 'none') return null;
   if (id === 'manual') return { id: 'manual', name: 'Fester Wattwert (ERG)', manual: true, segs: [] };

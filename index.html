@@ -675,7 +675,7 @@ footer .cap{display:none}
 input[type=range]{accent-color:var(--acc)}
 .leaflet-bar a,.leaflet-bar a:hover{background:var(--s1)!important;color:var(--tx)!important;border-color:var(--ln)!important}
 .leaflet-container .leaflet-control-attribution{background:rgba(12,12,13,.7);color:var(--tx2)}
-#btnPlan,#btnSetup{display:none!important}
+#btnPlan{display:none!important}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
 /* required styles */
@@ -1353,7 +1353,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <body>
 <div id="landing">
   <canvas id="ltrail" aria-hidden="true"></canvas><canvas id="lcv"></canvas>
-  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="history">Meine Fahrten</a><a data-go="me">Über mich</a></nav>
+  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="history">Meine Fahrten</a><a data-go="me">Über mich</a><a class="cta" data-go="map">Kurbeln</a></nav>
   <div class="lgrain"></div><div class="lhero"><h1>kurbeln</h1>
     <div class="lbtns"><button class="b1" data-go="start">Losfahren</button><button class="b2" data-go="demo">Demo ansehen ›</button></div></div>
   <div class="lhint">Scrollen oder heranzoomen, um einzutauchen<span>⌄</span></div>
@@ -1498,7 +1498,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.22</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.24</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -5953,7 +5953,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const TOUR = [ // win: welches Fenster dafür offen ist (setup/dash/plan/hist/none), el: was markiert wird (wird in die Mitte gescrollt)
   { win: 'none', t: 'Willkommen bei Kurbeln', p: 'Indoor-Training auf echten Strecken – mit Workouts, Trainingsplänen, Coach und deinem Smart-Trainer. In zwei Minuten zeigen wir dir, wo alles ist.' },
   { win: 'none', el: '#btnConn', t: 'Geräte verbinden', p: 'Unter „Connections“ verbindest du Smart-Trainer, Powermeter und Pulsgurt per Bluetooth – außerdem Strava und Street View. Ohne Gerät probierst du alles im Demo-Modus aus.' },
-  { win: 'setup', t: 'Das Menü „Kurbeln“', p: 'Hier stellst du jede Fahrt zusammen: Strecke, Workout und deine Werte. Du kommst hierher über ein vorgeschlagenes Workout im Dashboard („Auswählen“) – und nach jeder Fahrt.' },
+  { win: 'setup', el: '#btnSetup', t: 'Das Menü „Kurbeln“', p: 'Hier stellst du jede Fahrt zusammen: Strecke und Workout. Das Menü öffnet sich auch nach jeder Fahrt wieder.' },
   { win: 'setup', el: '#rtTabs', t: 'Strecke wählen', p: 'Die Reiter sortieren die Strecken: Karlsruhe, Tübingen, Schwarzwald, Mallorca, Alpen, Klassiker und die Welt. Unter „Eigene“ lädst du GPX-Dateien oder holst Touren aus Strava.' },
   { win: 'setup', el: '#catRow', t: 'Workout wählen', p: 'Ein Workout gibt die Watt vor (ERG-Modus), ohne Workout folgt der Widerstand der Strecke. „Details“ zeigt den Ablauf, eine Kopie kannst du selbst bearbeiten.' },
   { win: 'me', el: '#iFtp', t: 'Über mich', p: 'Oben unter „Über mich“: FTP und Gewicht stimmen alle Workouts, Watt/kg und Tempo auf dich ab. FTP unbekannt? Fahr einmal den Rampentest.' },

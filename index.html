@@ -297,7 +297,6 @@ details.sec.more>summary{color:var(--text);font-weight:600;font-size:17px}
 .lnav{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:center;gap:34px;font-size:13px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06);z-index:2;opacity:calc(1 - var(--p) * 2.5)}
 .lnav a{color:var(--tx);text-decoration:none;opacity:.8;cursor:pointer;letter-spacing:-.01em}.lnav a:hover{opacity:1}
 .lnav .brand{position:absolute;left:22px;font-weight:600;font-size:17px;letter-spacing:-.02em;opacity:1}
-.lnav{justify-content:flex-end;padding-right:126px}
 .lnav .cta{position:absolute;right:16px;background:var(--acc);color:var(--onacc);border-radius:980px;padding:5px 14px;font-size:12px;opacity:1}
 .lhero{position:absolute;left:0;right:0;top:calc(48px + 5vh);text-align:center;z-index:1;opacity:calc(1 - var(--p) * 3);transform:translateY(calc(var(--p) * -80px));pointer-events:none;padding:0 16px}
 .lhero h1{text-shadow:0 2px 30px rgba(0,0,0,.55);margin:0 0 6px;font-size:clamp(52px,7.5vw,104px);font-weight:700;letter-spacing:-.04em;line-height:1.02}
@@ -1354,7 +1353,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <body>
 <div id="landing">
   <canvas id="ltrail" aria-hidden="true"></canvas><canvas id="lcv"></canvas>
-  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="history">Meine Fahrten</a><a data-go="me">Über mich</a><a class="cta" data-go="start">Losfahren</a></nav>
+  <nav class="lnav"><span class="brand">kurbeln</span><a data-go="dash">Dashboard</a><a data-go="history">Meine Fahrten</a><a data-go="me">Über mich</a></nav>
   <div class="lgrain"></div><div class="lhero"><h1>kurbeln</h1>
     <div class="lbtns"><button class="b1" data-go="start">Losfahren</button><button class="b2" data-go="demo">Demo ansehen ›</button></div></div>
   <div class="lhint">Scrollen oder heranzoomen, um einzutauchen<span>⌄</span></div>
@@ -1499,7 +1498,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.21</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.22</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1581,8 +1580,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="overlay" id="dashDlg" style="display:none">
     <div class="card menu dash">
       <div class="mhead"><h2>Dashboard</h2><div class="spacer" style="flex:1"></div><button class="primary" id="dashClose" title="Zum Fahrt-Menü: Strecke und Workout wählen">Kurbeln</button></div>
-      <section class="dCard dCoach"><h3>Heute empfohlen <span class="i" data-tip="Der Coach schaut auf deine letzten Fahrten: Wie frisch bist du (Form), wann warst du zuletzt hart unterwegs, wie viel bist du diese Woche gefahren und was steht im Plan. Daraus schlägt er 2–3 passende Einheiten vor.">i</span></h3><p class="sub" id="dCoachTxt"></p><div class="coachRow" id="dCoach"></div></section>
-      <div class="dTiles" id="dTiles"></div>
+      <div class="dTiles" id="dTiles"></div><section class="dCard dCoach"><h3>Heute empfohlen <span class="i" data-tip="Der Coach schaut auf deine letzten Fahrten: Wie frisch bist du (Form), wann warst du zuletzt hart unterwegs, wie viel bist du diese Woche gefahren und was steht im Plan. Daraus schlägt er 2–3 passende Einheiten vor.">i</span></h3><p class="sub" id="dCoachTxt"></p><div class="coachRow" id="dCoach"></div></section>
+      
       <div class="dGrid2">
         <section class="dCard"><h3>Wochenziel <span class="i" data-tip="Wie viele Stunden willst du pro Woche fahren? Die Woche beginnt am Montag. Zählt alle Fahrten in Kurbeln.">i</span></h3><div id="dGoal"></div></section>
         <section class="dCard"><h3><span id="calTitle"></span><span class="spacer" style="flex:1"></span><button class="calNav" id="calPrev" aria-label="Voriger Monat">‹</button><button class="calNav" id="calNext" aria-label="Nächster Monat">›</button></h3><div id="dCal"></div></section>

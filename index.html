@@ -1498,7 +1498,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.27</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.28</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -1794,7 +1794,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="card" style="width:min(640px,100%)">
       <h2>Mit Strava verbinden</h2>
       <div id="stravaState"></div>
-      <div class="hint">Die automatische Verbindung (Strava-API) geht nur mit Strava Premium. Ohne Premium: Nach der Fahrt in der Zusammenfassung „Garmin“ drücken (lädt die FIT-Datei), dann auf strava.com über „+“ → „Aktivität hochladen“ → „Datei“ hochladen.</div>
+      <div class="hint">Die automatische Verbindung (Strava-API) geht nur mit Strava Premium. Ohne Premium: Nach der Fahrt in der Zusammenfassung „FIT speichern“ drücken, dann auf strava.com über „+“ → „Aktivität hochladen“ → „Datei“ hochladen.</div>
       <h3>1 · Einmalig: eigene Strava-API-App anlegen</h3>
       <ol class="steps">
         <li>Öffne <a href="https://www.strava.com/settings/api" target="_blank" style="color:#8ab4ff">strava.com/settings/api</a> (eingeloggt).</li>
@@ -5964,7 +5964,7 @@ const TOUR = [ // win: welches Fenster dafür offen ist (setup/dash/plan/hist/no
   { win: 'dash', el: '#dPmc', t: 'Form & Belastung', p: 'Fitness (lange Belastung), Ermüdung (kurze Belastung) und daraus deine Form. Unter „Mehr Auswertungen“: Plan, Stunden pro Woche, Leistungskurve, Zonen, VO2max und letzte Fahrten. Das kleine i erklärt jeden Wert.' },
   { win: 'plan', el: '#planDlg .card', t: 'Trainingsplan', p: 'Fertige Pläne für Grundlage, FTP, VO2max oder ein Rennziel. Jeder Plan zeigt vorher alle Wochen – gestartet, schlägt er dir jeden Tag die richtige Einheit vor.' },
   { win: 'hist', el: '#histList', t: 'Meine Fahrten', p: 'Alle Fahrten bleiben hier gespeichert – mit Zusammenfassung, Strava-Upload und Dateien für Garmin. Weiter unten: Backup und automatisches Backup in einen Ordner.' },
-  { win: 'hist', el: '#histList', t: 'Zu Strava – ohne Verbindung', p: 'Nach der Fahrt in der Zusammenfassung „Garmin“ drücken: Das lädt die FIT-Datei herunter. Auf strava.com oben rechts „+“ → „Aktivität hochladen“ → „Datei“ wählen – Strecke, Watt und Puls sind drin. „Bild für Strava“ speichert das Bild, das du dort dazulegst. Mit Strava Premium geht es auch automatisch: unter „Connections“ → „Strava“ verbinden. Ohne Premium bleibt nur der Weg über die FIT-Datei.' },
+  { win: 'hist', el: '#histList', t: 'Zu Strava – ohne Verbindung', p: 'Nach der Fahrt in der Zusammenfassung „FIT speichern“ drücken (nicht „Für Garmin speichern“ – die ist nur für Garmin Connect). Auf strava.com oben rechts „+“ → „Aktivität hochladen“ → „Datei“ wählen – Strecke, Watt und Puls sind drin. „Bild für Strava“ speichert das Bild, das du dort dazulegst. Mit Strava Premium geht es auch automatisch: unter „Connections“ → „Strava“ verbinden. Ohne Premium bleibt nur der Weg über die FIT-Datei.' },
   { win: 'none', t: 'Während der Fahrt', p: 'Oben in der Mitte stehen Ziel, Watt und Restzeit, links die nächsten Intervalle mit deinem letzten Schnitt. Rechts schaltest du 3D, Street View und Karte um, die Kamera macht Bilder für Strava. Leertaste = Pause, ↑/↓ = Intensität.' },
   { win: 'none', t: 'Viel Spaß!', p: 'Die Einführung findest du jederzeit wieder im Menü „Kurbeln“ unter „Einführung“.' },
 ];

@@ -1499,7 +1499,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- Setup -->
   <div class="overlay" id="setup">
     <div class="card menu">
-      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.30</span></div>
+      <div class="mhead"><h2>Kurbeln</h2><span class="i" data-tip="So geht's: oben unter „Connections“ den Trainer verbinden, hier Strecke und Workout wählen, „Start“. Die Zeit läuft los, sobald Wattwerte ankommen. Während der Fahrt: Leertaste = Pause, ↑/↓ = Intensität, H = Werte ein/aus.">i</span><button class="linkbtn" id="btnTour">Einführung</button><span class="ver" title="Version">Version 1.31</span></div>
       <div class="warnbox" id="noBt" style="display:none">Bluetooth geht nur in <b>Google Chrome</b> oder Edge. Die Demo funktioniert trotzdem.</div>
       <div class="warnbox" id="recoverBox" style="display:none">Nicht gespeicherte Fahrt vom <span id="recoverDate"></span> gefunden. <button id="btnRecover">Ansehen</button></div>
       <div id="planBanner"></div>
@@ -2377,6 +2377,28 @@ function segAt(wo, t) {
 }
 // Harte Intervalle eines Workouts (für „Intervall 3 / 8“): Abschnitte nahe der Höchstleistung, angrenzende harte Teile zusammengefasst
 // (z. B. 1 min @ 120 % + 3 min @ 103 %); Aufwärm-Öffner (wu) zählen nicht; Serien = Gruppen mit ≥ 2 min Pause dazwischen
+// Phasen: Einfahren (bis zum Hauptteil) – Hauptteil (Intervalle bzw. Hauptblock) – Ausfahren (danach)
+function woPhases(wo) {
+  if (wo._ph) return wo._ph;
+  const S = wo.segs || [], tot = S.reduce((q, x) => q + x.dur, 0), IV = woIntervals(wo);
+  if (wo.ph) return (wo._ph = { a: wo.ph[0] * 60, b: tot - wo.ph[1] * 60 });
+  const P = x => x.free ? 0 : (x.p0 + x.p1) / 2 / (x.abs ? settings.ftp : 1);
+  let a1 = 0, a2 = null, t = 0;
+  for (const x of S) { if (!(x.wu || x.p1 > x.p0 + .05 || P(x) < .55)) break; a1 += x.dur; }
+  for (const x of S) { if (!x.wu && Math.abs(x.p1 - x.p0) <= .05 && P(x) >= .72 && x.dur >= 300) { a2 = t; break; } t += x.dur; }
+  if (IV.length && IV[0].start >= a1) a2 = Math.min(a2 ?? tot, IV[0].start);
+  if (/ramp/i.test(wo.id)) a2 = a1;
+  let a = a2 ?? a1; if (a >= tot) a = 0;
+  let b = tot, j = S.length - 1;
+  while (j > 0 && tot - b < 1200) { const x = S[j], cool = x.wu || x.p1 < x.p0 - .05 || P(x) < .62 || (x.dur <= 120 && P(x) < .7); if (!cool || (tot - b > 0 && tot - b + x.dur > 1200)) break; b -= x.dur; j--; }
+  if (IV.length) b = Math.max(b, IV[IV.length - 1].end);
+  if (b <= a) b = tot;
+  a = Math.min(a, 1200); if (tot - b > 1200) b = tot - 1200; /* Ein-/Ausfahren höchstens 20 min, längere lockere Teile heißen Grundlage */
+  if (tot >= 2700 && a === 0 && S[0] && S[0].dur > 1200) a = 600; /* ein langer Block: erste 10 min Einfahren */
+  if (tot >= 2700 && b === tot && S.length && S[S.length - 1].dur >= 600 && !(IV.length && IV[IV.length - 1].end > tot - 300)) b = tot - 300; /* letzte 5 min Ausfahren */
+  return (wo._ph = { a, b });
+}
+function zoneWord(p) { return p < .56 ? 'Locker' : p < .76 ? 'Grundlage' : p < .88 ? 'Tempo' : p < .95 ? 'Sweet Spot' : p < 1.06 ? 'Schwelle' : 'VO2max'; }
 function woIntervals(wo) {
   if (wo._iv) return wo._iv;
   const out = []; if (!wo.segs || wo.ramp || wo.manual) return (wo._iv = out);
@@ -3133,7 +3155,8 @@ function updateHUD() {
   { // Intervall x / y (bei Serien: Serie a/b · Intervall x/y), Countdown, Ø des letzten Intervalls
     const IV = woIntervals(wo), ix = IV.findIndex(iv => t >= iv.start && t < iv.end), nx = IV.find(iv => iv.start >= t), cur = ix >= 0 ? IV[ix] : nx;
     const lbl = iv => IV.nSets > 1 && iv.nInSet > 1 ? `Serie <b>${iv.set + 1}</b> / ${IV.nSets} · Intervall <b>${iv.k}</b> / ${iv.nInSet}` : `Intervall <b>${IV.indexOf(iv) + 1}</b> / ${IV.length}`;
-    $('#wCount').innerHTML = !IV.length ? '' : ix >= 0 ? lbl(cur) : nx ? (t < IV[0].start ? 'Aufwärmen · ' : '<span>Erholen · nächstes: </span>') + lbl(nx) : 'Ausfahren';
+    { const ph = woPhases(wo), pv = [...IV].reverse().find(iv => iv.end <= t), sp = sa.s.free ? 0 : segWatts(sa.s, sa.tIn / sa.s.dur, settings.ftp) / settings.ftp;
+      $('#wCount').innerHTML = t < ph.a ? 'Einfahren' : t >= ph.b ? 'Ausfahren' : ix >= 0 ? lbl(cur) : pv && nx && nx.start - pv.end <= 360 ? (nx.set !== pv.set ? 'Serienpause' : 'Erholen') : sa.s.free ? 'Frei' : zoneWord(sp); }
     const L = ride.lastIv; $('#wLast').innerHTML = L && ix < 0 && L.tgt ? `Letztes Intervall: Ø ${Math.round(L.avg)} W <span style="color:var(--tx2)">· Ziel ${Math.round(L.tgt)} W</span>` : '';
     const nxs = wo.segs[sa.i + 1], w0 = nxs && segWatts(nxs, 0, settings.ftp), cw = segWatts(sa.s, 1, settings.ftp);
     const show = ride.state === 'running' && ride.started && nxs && sa.rem <= 3.05 && (w0 == null || cw == null || Math.abs(w0 - cw) > 15);
